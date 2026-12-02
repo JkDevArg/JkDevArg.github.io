@@ -2,7 +2,7 @@
 // RSS y datos estructurados.
 
 export const SITE = {
-  url: 'https://jkdevarg.github.io', // sin "/" final. Si conectas un dominio propio, cambialo aqui.
+  url: 'https://jkdevarg-github-io.pages.dev', // sin "/" final. Si conectas un dominio propio, cambialo aqui.
   repo: 'https://github.com/JkDevArg/JkDevArg.github.io', // para el enlace "Editar en GitHub"
   author: 'Joaquin Centurion',
   role: 'Cybersecurity Specialist & Solutions Architect',

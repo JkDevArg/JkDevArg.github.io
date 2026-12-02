@@ -24,8 +24,9 @@ Consult these guides before working on related tasks:
 ## Notas del proyecto (blog personal)
 
 - Blog personal de Joaquin Centurion sobre seguridad en la nube (AWS, GCP,
-  Azure). Se publica en GitHub Pages con .github/workflows/deploy.yml al
-  hacer push a main.
+  Azure). Se publica en Cloudflare Pages
+  (https://jkdevarg-github-io.pages.dev) en cada push a main; el flujo de
+  GitHub Actions queda solo manual.
 - Cargo en el sitio: "Cybersecurity Specialist & Solutions Architect".
 - Sitio estático con CSP (`security.csp`): nada de `style="..."` en línea
   (el CSP lo bloquea; los colores por nube van en [data-cloud] desde

@@ -1,11 +1,13 @@
 # Blog de Joaquin Centurion
 
 Seguridad en la nube (AWS, Google Cloud y Azure). Hecho con
-[Astro](https://docs.astro.build) y publicado en GitHub Pages:
-**https://jkdevarg.github.io/**
+[Astro](https://docs.astro.build) y publicado en Cloudflare Pages:
+**https://jkdevarg-github-io.pages.dev/**
 
-- Se publica solo: cada `git push` a `main` compila y sube el blog (ver la
-  pestaña **Actions** del repo).
+- Se publica solo: cada `git push` a `main` hace que Cloudflare Pages compile
+  y suba el blog (Framework preset: Astro, build `npm run build`, salida
+  `dist`, variable `NODE_VERSION=22`). El flujo de GitHub Actions del repo
+  queda como alternativa manual para GitHub Pages.
 - Sitio estático, sin rastreadores ni recursos de terceros (las fuentes se
   sirven desde el propio sitio) y con CSP en cada página.
 - SEO: título, descripción, canonical, Open Graph, datos estructurados
@@ -69,9 +71,9 @@ añadir tu LinkedIn, súmalo a `SOCIAL`.
   Node a 22.23.4 o superior, sube Astro con `npm i astro@latest`: la 7.4.7+
   corrige dos avisos de seguridad (no afectan a un sitio estático como este,
   pero conviene estar al día).
-- **Dominio propio:** cuando compres uno, añádelo en Settings → Pages → Custom
-  domain del repo, crea el registro DNS que indique GitHub y cambia `url` en
-  `src/site.config.ts`.
+- **Dominio propio:** cuando compres uno, añádelo en Cloudflare Pages →
+  Custom domains, y cambia `url` en `src/site.config.ts` y `WEB` en
+  `scripts/og.mjs` (luego `npm run og -- --todas`).
 
 ## Buenas prácticas del contenido
 

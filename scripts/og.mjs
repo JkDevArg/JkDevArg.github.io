@@ -18,7 +18,7 @@ import sharp from 'sharp';
 
 const AUTOR = 'Joaquin Centurion';
 const CARGO = 'Cybersecurity Specialist & Solutions Architect';
-const WEB = 'jkdevarg.github.io';
+const WEB = 'jkdevarg-github-io.pages.dev';
 const NUBES = {
   aws: ['AWS', '#ff9900'],
   gcp: ['Google Cloud', '#4c8bf5'],

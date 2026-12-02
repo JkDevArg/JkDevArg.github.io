@@ -1,10 +1,13 @@
-# Compila el blog y lo publica en GitHub Pages cada vez que se sube algo a main.
-# Tambien se puede lanzar a mano desde la pestana Actions ("Run workflow").
-name: Publicar blog
+# Publicacion alternativa en GitHub Pages. HOY EL BLOG SE PUBLICA CON CLOUDFLARE
+# PAGES (compila solo en cada push a main), asi que este flujo queda solo para
+# lanzarlo a mano desde Actions ("Run workflow"). Para volver a GitHub Pages:
+# activa Settings -> Pages -> Source: GitHub Actions, descomenta "push" y cambia
+# la url en src/site.config.ts.
+name: Publicar blog (GitHub Pages)
 
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 
 # Permisos minimos: leer el codigo y publicar en Pages, nada mas.
