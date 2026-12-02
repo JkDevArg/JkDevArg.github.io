@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import CloudBadge from '../../components/CloudBadge.astro';
+import { getPosts } from '../../lib/posts';
+import { CLOUD_KEYS } from '../../site.config';
+
+const posts = await getPosts();
+const withPosts = CLOUD_KEYS.filter((k) => posts.some((p) => p.data.cloud === k));
+---
+
+<BaseLayout
+  title="Blog"
+  description="Todos los artículos sobre seguridad en la nube: IAM, configuraciones, pentesting y buenas prácticas en AWS, Google Cloud y Azure."
+  breadcrumbs={[{ name: 'Blog', path: '/blog/' }]}
+>
+  <section class="container page-head">
+    <p class="eyebrow">Blog</p>
+    <h1>Todos los artículos</h1>
+    <p>Seguridad en la nube con ejemplos reales de configuración, detección y corrección.</p>
+    {withPosts.length > 1 && (
+      <div class="filters">
+        <span class="muted">Por nube:</span>
+        {withPosts.map((k) => <CloudBadge cloud={k} link />)}
+        <a href="/tags/" class="link">Etiquetas</a>
+      </div>
+    )}
+  </section>
+
+  <section class="container" aria-label="Artículos">
+    {posts.length > 0 ? (
+      <ul role="list" class="posts">
+        {posts.map((p) => <li><PostCard post={p} /></li>)}
+      </ul>
+    ) : (
+      <p class="muted">Pronto el primer artículo.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 1.4rem; font-size: 0.92rem; }
+  .posts { display: grid; gap: 16px; max-width: var(--narrow); }
+</style>

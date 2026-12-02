@@ -1,0 +1,81 @@
+---
+import { NAV, SITE } from '../site.config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(href) || (href === '/blog/' && /^\/(categoria|tags)\//.test(path));
+const initials = SITE.author
+  .split(' ')
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join('');
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href="/" class="brand">
+      <span class="mark" aria-hidden="true">{initials}</span>
+      <span class="name">{SITE.author}</span>
+    </a>
+
+    <nav aria-label="Principal">
+      <ul role="list">
+        {NAV.map((item) => (
+          <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+        <li>
+          <a href="/rss.xml" class="rss" aria-label="Suscribirse por RSS" title="RSS">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" /></svg>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 64px; flex-wrap: wrap; }
+
+  .brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; font-weight: 650; letter-spacing: -0.01em; }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #6366f1));
+    color: #fff;
+    font: 700 0.85rem/1 var(--ff-mono);
+    letter-spacing: 0.02em;
+  }
+
+  nav ul { display: flex; align-items: center; gap: 0.15rem; }
+  nav a {
+    display: block;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s, background-color 0.2s;
+  }
+  nav a:hover { color: var(--text); background: var(--surface); }
+  nav a[aria-current='page'] { color: var(--text); font-weight: 600; }
+  .rss { display: grid; place-items: center; padding: 0.4rem 0.5rem; }
+  .rss svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+  @media (max-width: 560px) {
+    .bar { padding-block: 0.6rem; }
+    .name { font-size: 0.95rem; }
+    nav { width: 100%; }
+    nav ul { margin-inline: -0.75rem; }
+  }
+</style>

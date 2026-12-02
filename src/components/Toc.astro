@@ -1,0 +1,35 @@
+---
+// Indice del articulo (titulos ## y ###). <details> nativo: se pliega sin JavaScript.
+import type { MarkdownHeading } from 'astro';
+
+export interface Props {
+  headings: MarkdownHeading[];
+}
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{items.length >= 3 && (
+  <details class="toc" open>
+    <summary>En este artículo</summary>
+    <ol role="list">
+      {items.map((h) => (
+        <li class:list={{ sub: h.depth === 3 }}><a href={`#${h.slug}`}>{h.text}</a></li>
+      ))}
+    </ol>
+  </details>
+)}
+
+<style>
+  .toc {
+    margin-block: 2rem 0.5rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  summary { cursor: pointer; font: 600 0.8rem/1.4 var(--ff-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  ol { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
+  li.sub { padding-left: 1rem; }
+  a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; line-height: 1.45; }
+  a:hover { color: var(--accent); }
+</style>

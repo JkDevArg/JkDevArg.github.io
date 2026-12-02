@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Texto de los articulos (lo que sale del Markdown)
+   ========================================================================== */
+
+.prose { font-size: 1.075rem; line-height: 1.8; color: var(--text); }
+.prose > * + * { margin-top: 1.25em; }
+
+.prose h2 {
+  margin-top: 2.4em;
+  font-size: 1.6rem;
+  font-weight: 700;
+  scroll-margin-top: 24px;
+}
+.prose h3 { margin-top: 1.9em; font-size: 1.25rem; font-weight: 650; scroll-margin-top: 24px; }
+.prose h2 + *, .prose h3 + * { margin-top: 0.8em; }
+
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.prose a:hover { text-decoration-color: currentColor; }
+
+.prose strong { font-weight: 650; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: 0.45em; }
+.prose li::marker { color: var(--text-dim); }
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.9em 1.1em;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.prose blockquote > * + * { margin-top: 0.6em; }
+
+.prose hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.5em; }
+
+.prose img { border-radius: 12px; border: 1px solid var(--border); }
+
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.95rem; display: block; overflow-x: auto; }
+.prose th, .prose td { padding: 0.6em 0.8em; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.prose th { font-weight: 650; background: var(--surface); }
+
+/* Codigo en linea */
+.prose :not(pre) > code {
+  font-family: var(--ff-mono);
+  font-size: 0.88em;
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+/* Bloques de codigo: siempre oscuros, tambien en modo claro */
+.prose pre {
+  position: relative;
+  margin-inline: calc(var(--gutter) * -0.5);
+  padding: 1.1em 1.2em;
+  border-radius: 12px;
+  background: var(--code-bg) !important;
+  border: 1px solid var(--border);
+  color: var(--code-text);
+  font: 400 0.86rem/1.65 var(--ff-mono);
+  overflow-x: auto;
+  tab-size: 2;
+}
+.prose pre code { font: inherit; background: none; border: 0; padding: 0; color: inherit; }
+
+/* Etiqueta del lenguaje y boton copiar (el boton lo anade CopyCode.astro) */
+.prose pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 0.5rem;
+  right: 4.6rem;
+  font: 500 0.7rem/1 var(--ff-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7c8493;
+}
+.copy-btn {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #2b3242;
+  border-radius: 7px;
+  background: #151922;
+  color: #c7ccd6;
+  font: 500 0.72rem/1 var(--ff-mono);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+}
+.copy-btn:hover { opacity: 1; border-color: #3b4458; }
+.copy-btn[data-copied] { color: #4ade80; border-color: #166534; }
+
+/* Colores de Prism (tema oscuro suave) */
+.prose .token.comment, .prose .token.prolog, .prose .token.doctype, .prose .token.cdata { color: #6b7385; font-style: italic; }
+.prose .token.punctuation { color: #9aa3b2; }
+.prose .token.property, .prose .token.tag, .prose .token.constant, .prose .token.symbol, .prose .token.deleted { color: #f0a868; }
+.prose .token.boolean, .prose .token.number { color: #f7c66b; }
+.prose .token.selector, .prose .token.attr-name, .prose .token.string, .prose .token.char, .prose .token.builtin, .prose .token.inserted { color: #9fdc8a; }
+.prose .token.operator, .prose .token.entity, .prose .token.url { color: #8bd3e6; }
+.prose .token.atrule, .prose .token.attr-value, .prose .token.keyword { color: #c792ea; }
+.prose .token.function, .prose .token.class-name { color: #82aaff; }
+.prose .token.regex, .prose .token.important, .prose .token.variable, .prose .token.parameter { color: #f78c6c; }
