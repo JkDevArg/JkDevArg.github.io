@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { formatDate, getPosts, getTalks, isoDate } from '../lib/posts';
+import { CLOUDS, CLOUD_KEYS, SITE } from '../site.config';
+
+const posts = await getPosts();
+const talks = (await getTalks()).slice(0, 2);
+const latest = posts.slice(0, 6);
+const count = (key: string) => posts.filter((p) => p.data.cloud === key).length;
+// En portada solo las tres nubes y multi-cloud; "Seguridad" general sale si tiene articulos.
+const clouds = CLOUD_KEYS.filter((k) => k !== 'general' || count(k) > 0);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Blog · {SITE.tagline}</p>
+      <h1>Seguridad en la nube, <span class="accent">desde la práctica</span>.</h1>
+      <p class="lead">
+        Soy {SITE.author}, {SITE.role}. Escribo sobre identidades, configuraciones inseguras y pentesting en AWS,
+        Google Cloud y Azure, y aquí comparto el material de apoyo de mis charlas y capacitaciones.
+      </p>
+
+      <ul role="list" class="clouds" aria-label="Categorías">
+        {clouds.map((k) => {
+          const n = count(k);
+          return (
+            <li>
+              <a href={`/categoria/${k}/`} data-cloud={k}>
+                <span class="dot" aria-hidden="true"></span>
+                <span class="label">{CLOUDS[k].label}</span>
+                <span class="n mono">{n > 0 ? `${n} ${n === 1 ? 'artículo' : 'artículos'}` : 'pronto'}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="ultimos">
+    <div class="block-head">
+      <h2 id="ultimos">Últimos artículos</h2>
+      {posts.length > latest.length && <a href="/blog/" class="link">Ver todos →</a>}
+    </div>
+    {latest.length > 0 ? (
+      <ul role="list" class="posts">
+        {latest.map((p) => <li><PostCard post={p} headingLevel="h3" /></li>)}
+      </ul>
+    ) : (
+      <p class="muted">Pronto el primer artículo.</p>
+    )}
+  </section>
+
+  {talks.length > 0 && (
+    <section class="container block" aria-labelledby="charlas">
+      <div class="block-head">
+        <h2 id="charlas">Charlas recientes</h2>
+        <a href="/charlas/" class="link">Todas las charlas →</a>
+      </div>
+      <ul role="list" class="talks">
+        {talks.map((t) => (
+          <li>
+            <time class="mono" datetime={isoDate(t.data.date)}>{formatDate(t.data.date)}</time>
+            <p class="talk-title">“{t.data.title}”</p>
+            <p class="muted">{t.data.event}{t.data.location && ` · ${t.data.location}`}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(56px, 10vw, 112px) clamp(32px, 6vw, 56px);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -40% -10% auto;
+    height: 120%;
+    z-index: -1;
+    background:
+      radial-gradient(32rem 18rem at 12% 30%, rgb(255 153 0 / 0.1), transparent 70%),
+      radial-gradient(30rem 18rem at 55% 10%, rgb(76 139 245 / 0.12), transparent 70%),
+      radial-gradient(28rem 18rem at 92% 35%, rgb(167 139 250 / 0.1), transparent 70%);
+  }
+  h1 {
+    margin-top: 1rem;
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 6.5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  .accent { color: var(--accent); }
+  .lead { margin-top: 1.3rem; max-width: 62ch; color: var(--text-muted); font-size: clamp(1.05rem, 1.6vw, 1.18rem); }
+
+  .clouds { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  .clouds a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-elev);
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s var(--ease);
+  }
+  .clouds a:hover { border-color: var(--c); transform: translateY(-1px); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 20%, transparent); }
+  .label { font-weight: 600; }
+  .n { font-size: 0.78rem; color: var(--text-dim); }
+
+  .block { margin-top: clamp(40px, 6vw, 64px); }
+  .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
+  .block-head h2 { font-size: 1.5rem; font-weight: 750; }
+
+  .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .posts li { display: grid; }
+
+  .talks { display: grid; gap: 12px; }
+  .talks li { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); }
+  .talks time { font-size: 0.8rem; color: var(--text-dim); }
+  .talk-title { margin-top: 0.35rem; font-weight: 650; font-size: 1.05rem; line-height: 1.4; }
+  .talks .muted { margin-top: 0.2rem; font-size: 0.92rem; }
+</style>

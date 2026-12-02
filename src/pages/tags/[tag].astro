@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, slugify, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const byTag = new Map<string, { label: string; posts: Post[] }>();
+  for (const p of posts) {
+    for (const t of p.data.tags) {
+      const k = slugify(t);
+      const entry = byTag.get(k) ?? { label: t, posts: [] };
+      entry.posts.push(p);
+      byTag.set(k, entry);
+    }
+  }
+  return [...byTag].map(([tag, { label, posts }]) => ({ params: { tag }, props: { label, posts } }));
+}
+
+const { label, posts } = Astro.props as { label: string; posts: Post[] };
+const path = `/tags/${Astro.params.tag}/`;
+---
+
+<BaseLayout
+  title={`#${label}`}
+  description={`Artículos sobre ${label} en seguridad en la nube (AWS, Google Cloud y Azure).`}
+  breadcrumbs={[{ name: 'Blog', path: '/blog/' }, { name: 'Etiquetas', path: '/tags/' }, { name: label, path }]}
+>
+  <section class="container page-head">
+    <p class="eyebrow"><a href="/tags/" class="link">Etiquetas</a></p>
+    <h1>#{label}</h1>
+    <p>{posts.length} {posts.length === 1 ? 'artículo' : 'artículos'}</p>
+  </section>
+  <section class="container">
+    <ul role="list" class="posts">
+      {posts.map((p) => <li><PostCard post={p} /></li>)}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .posts { display: grid; gap: 16px; max-width: var(--narrow); }
+</style>

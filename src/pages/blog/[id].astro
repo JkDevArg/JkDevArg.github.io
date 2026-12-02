@@ -1,0 +1,164 @@
+---
+import { existsSync } from 'node:fs';
+import { Image, getImage } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CloudBadge from '../../components/CloudBadge.astro';
+import Toc from '../../components/Toc.astro';
+import CopyCode from '../../components/CopyCode.astro';
+import { cloudOf, formatDate, getPosts, isoDate, postUrl, readingTime, tagUrl, type Post } from '../../lib/posts';
+import { SITE } from '../../site.config';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { title, description, date, updated, cloud, tags, cover, draft, talk: talkId } = post.data;
+const { Content, headings } = await render(post);
+const minutes = readingTime(post.body);
+const talk = talkId ? await getEntry('talks', talkId) : undefined;
+const url = new URL(postUrl(post), SITE.url).href;
+
+// Imagen para compartir: la generada por `npm run og` para este articulo, o la general.
+const ogImage = existsSync(`public/og/${post.id}.jpg`) ? `/og/${post.id}.jpg` : SITE.ogImage;
+const coverImage = cover && (await getImage({ src: cover, width: 1200 }));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    datePublished: date.toISOString(),
+    dateModified: (updated ?? date).toISOString(),
+    author: { '@id': `${SITE.url}/#autor` },
+    publisher: { '@id': `${SITE.url}/#autor` },
+    mainEntityOfPage: url,
+    url,
+    image: new URL(coverImage ? coverImage.src : ogImage, SITE.url).href,
+    inLanguage: SITE.lang,
+    articleSection: cloudOf(post).name,
+    keywords: tags.join(', '),
+    wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
+  },
+];
+const editUrl = `${SITE.repo}/edit/main/src/content/posts/${post.filePath?.split('/').pop() ?? `${post.id}.md`}`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={ogImage}
+  type="article"
+  noindex={draft}
+  breadcrumbs={[{ name: 'Blog', path: '/blog/' }, { name: cloudOf(post).label, path: `/categoria/${cloud}/` }, { name: title, path: postUrl(post) }]}
+  jsonLd={jsonLd}
+>
+  <article class="container narrow post">
+    <nav class="crumbs mono" aria-label="Migas de pan">
+      <a href="/blog/">Blog</a> <span aria-hidden="true">/</span> <a href={`/categoria/${cloud}/`}>{cloudOf(post).label}</a>
+    </nav>
+
+    <header>
+      {draft && <p class="draft mono">Borrador: no se publica hasta que pongas draft: false</p>}
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <div class="meta">
+        <CloudBadge cloud={cloud} link />
+        <span>{SITE.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        {updated && <span>(actualizado <time datetime={isoDate(updated)}>{formatDate(updated)}</time>)</span>}
+        <span aria-hidden="true">·</span>
+        <span>{minutes} min de lectura</span>
+      </div>
+    </header>
+
+    {cover && <Image src={cover} alt="" width={1200} class="cover" loading="eager" />}
+
+    <Toc headings={headings} />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {talk && (
+      <aside class="talk">
+        <p class="eyebrow">De la charla</p>
+        <p>
+          Este artículo amplía mi charla <strong>“{talk.data.title}”</strong> en {talk.data.event} ({formatDate(talk.data.date)}).
+        </p>
+        <p class="talk-links">
+          {talk.data.slides && <a href={talk.data.slides} class="link" rel="noopener" target="_blank">Slides ↗</a>}
+          {talk.data.video && <a href={talk.data.video} class="link" rel="noopener" target="_blank">Video ↗</a>}
+          <a href="/charlas/" class="link">Todas las charlas</a>
+        </p>
+      </aside>
+    )}
+
+    <footer class="post-foot">
+      {tags.length > 0 && (
+        <ul role="list" class="tags" aria-label="Etiquetas">
+          {tags.map((t) => <li><a href={tagUrl(t)}>#{t}</a></li>)}
+        </ul>
+      )}
+      <p class="muted small">
+        ¿Encontraste un error o algo cambió en la nube? <a href={editUrl} class="link" rel="noopener" target="_blank">Propón una corrección en GitHub ↗</a>
+      </p>
+
+      {(newer || older) && (
+        <nav class="pager" aria-label="Más artículos">
+          {older ? <a href={postUrl(older)}><span class="muted mono">← Anterior</span><span>{older.data.title}</span></a> : <span></span>}
+          {newer && <a href={postUrl(newer)} class="next"><span class="muted mono">Siguiente →</span><span>{newer.data.title}</span></a>}
+        </nav>
+      )}
+    </footer>
+  </article>
+
+  <CopyCode />
+</BaseLayout>
+
+<style>
+  .post { padding-top: clamp(28px, 5vw, 48px); }
+  .crumbs { font-size: 0.82rem; color: var(--text-dim); }
+  .crumbs a { color: var(--text-muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--accent); }
+
+  header { margin-top: 1.4rem; }
+  .draft { display: inline-block; margin-bottom: 1rem; padding: 0.3rem 0.6rem; border-radius: 8px; background: rgb(245 158 11 / 0.15); color: #d97706; font-size: 0.8rem; }
+  h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; }
+  .lead { margin-top: 1rem; font-size: 1.2rem; line-height: 1.6; color: var(--text-muted); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem; margin-top: 1.3rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--text-muted); }
+
+  .cover { margin-top: 1.6rem; width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+
+  .prose { margin-top: 2rem; }
+
+  .talk { margin-top: 3rem; padding: 1.2rem 1.3rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .talk p + p { margin-top: 0.5rem; }
+  .talk-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+
+  .post-foot { margin-top: 3rem; padding-top: 1.6rem; border-top: 1px solid var(--border); display: grid; gap: 1.2rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+  .tags a { font: 0.85rem/1.4 var(--ff-mono); color: var(--text-muted); text-decoration: none; }
+  .tags a:hover { color: var(--accent); }
+  .small { font-size: 0.92rem; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 0.6rem; }
+  .pager a { display: grid; gap: 0.3rem; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; text-decoration: none; font-weight: 600; line-height: 1.35; transition: border-color 0.2s; }
+  .pager a:hover { border-color: var(--accent); }
+  .pager .next { text-align: right; grid-column: 2; }
+  .pager .mono { font-size: 0.78rem; font-weight: 400; }
+  @media (max-width: 560px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: auto; } }
+</style>

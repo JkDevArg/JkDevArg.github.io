@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, slugify, tagUrl } from '../../lib/posts';
+
+const posts = await getPosts();
+const counts = new Map<string, { label: string; n: number }>();
+for (const p of posts) {
+  for (const t of p.data.tags) {
+    const k = slugify(t);
+    counts.set(k, { label: counts.get(k)?.label ?? t, n: (counts.get(k)?.n ?? 0) + 1 });
+  }
+}
+const tags = [...counts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'es'));
+---
+
+<BaseLayout title="Etiquetas" description="Temas del blog: IAM, pentesting, configuraciones y más." breadcrumbs={[{ name: 'Blog', path: '/blog/' }, { name: 'Etiquetas', path: '/tags/' }]}>
+  <section class="container page-head">
+    <p class="eyebrow">Blog</p>
+    <h1>Etiquetas</h1>
+  </section>
+  <section class="container">
+    <ul role="list" class="tags">
+      {tags.map((t) => (
+        <li><a href={tagUrl(t.label)}>#{t.label} <span class="mono muted">{t.n}</span></a></li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .tags { display: flex; flex-wrap: wrap; gap: 0.6rem; max-width: var(--narrow); }
+  .tags a { display: inline-flex; gap: 0.5rem; align-items: baseline; padding: 0.45rem 0.8rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elev); text-decoration: none; font-weight: 550; transition: border-color 0.2s; }
+  .tags a:hover { border-color: var(--accent); }
+  .tags .mono { font-size: 0.8rem; }
+</style>

@@ -1,0 +1,32 @@
+---
+// Anade un boton "Copiar" a cada bloque de codigo del articulo y muestra el
+// lenguaje. Es el unico JavaScript del blog; sin JS el codigo se ve igual,
+// solo sin boton.
+---
+
+<script>
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const lang = [...pre.classList].find((c) => c.startsWith('language-'))?.slice(9);
+    if (lang && lang !== 'plaintext' && lang !== 'text') pre.dataset.language = lang;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copiar';
+    btn.setAttribute('aria-label', 'Copiar el código');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+        btn.textContent = 'Copiado';
+        btn.dataset.copied = '';
+      } catch {
+        btn.textContent = 'Error';
+      }
+      setTimeout(() => {
+        btn.textContent = 'Copiar';
+        delete btn.dataset.copied;
+      }, 1800);
+    });
+    pre.append(btn);
+  }
+</script>

@@ -1,0 +1,62 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getTalks, isoDate, postUrl } from '../lib/posts';
+import { SITE } from '../site.config';
+
+const talks = await getTalks();
+// Solo enlaza el articulo si esta publicado (los borradores no existen en el build).
+const posts = await Promise.all(
+  talks.map(async (t) => {
+    const p = t.data.post ? await getEntry('posts', t.data.post) : undefined;
+    return p && (import.meta.env.DEV || !p.data.draft) ? p : undefined;
+  }),
+);
+---
+
+<BaseLayout
+  title="Charlas"
+  description={`Charlas y capacitaciones de ${SITE.author} sobre seguridad en la nube, con slides y artículos de apoyo.`}
+  breadcrumbs={[{ name: 'Charlas', path: '/charlas/' }]}
+>
+  <section class="container page-head">
+    <p class="eyebrow">Charlas</p>
+    <h1>Charlas y capacitaciones</h1>
+    <p>Cada charla con su material: slides, grabación cuando la hay y el artículo que la amplía.</p>
+  </section>
+
+  <section class="container">
+    <ol role="list" class="talks">
+      {talks.map((t, i) => {
+        const post = posts[i];
+        return (
+          <li>
+            <time class="mono" datetime={isoDate(t.data.date)}>{formatDate(t.data.date)}</time>
+            <div>
+              <h2>“{t.data.title}”</h2>
+              <p class="muted">{t.data.event}{t.data.location && ` · ${t.data.location}`}</p>
+              {t.data.summary && <p class="summary">{t.data.summary}</p>}
+              <p class="links">
+                {post && <a href={postUrl(post)} class="link">Artículo</a>}
+                {t.data.slides && <a href={t.data.slides} class="link" rel="noopener" target="_blank">Slides ↗</a>}
+                {t.data.video && <a href={t.data.video} class="link" rel="noopener" target="_blank">Video ↗</a>}
+                {t.data.eventUrl && <a href={t.data.eventUrl} class="link" rel="noopener" target="_blank">Evento ↗</a>}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .talks { display: grid; gap: 14px; max-width: var(--narrow); }
+  .talks li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); }
+  time { font-size: 0.85rem; color: var(--text-dim); padding-top: 0.2rem; }
+  h2 { font-size: 1.15rem; font-weight: 650; line-height: 1.4; }
+  .muted { margin-top: 0.3rem; font-size: 0.95rem; }
+  .summary { margin-top: 0.6rem; font-size: 0.97rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 0.7rem; font-size: 0.95rem; }
+  @media (max-width: 560px) { .talks li { grid-template-columns: 1fr; gap: 0.4rem; } }
+</style>

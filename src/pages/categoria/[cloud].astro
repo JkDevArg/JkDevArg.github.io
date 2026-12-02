@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../lib/posts';
+import { CLOUDS, CLOUD_KEYS, type CloudKey } from '../../site.config';
+
+export async function getStaticPaths() {
+  return CLOUD_KEYS.map((cloud) => ({ params: { cloud } }));
+}
+
+const cloud = Astro.params.cloud as CloudKey;
+const c = CLOUDS[cloud];
+const posts = (await getPosts()).filter((p) => p.data.cloud === cloud);
+const description = `Artículos sobre seguridad en ${c.name}: identidades, configuraciones, pentesting y buenas prácticas.`;
+---
+
+<BaseLayout
+  title={`Seguridad en ${c.label}`}
+  description={description}
+  noindex={posts.length === 0}
+  breadcrumbs={[{ name: 'Blog', path: '/blog/' }, { name: c.label, path: `/categoria/${cloud}/` }]}
+>
+  <section class="container page-head" data-cloud={cloud}>
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Categoría</p>
+    <h1>Seguridad en {c.name}</h1>
+    <p>{description}</p>
+  </section>
+
+  <section class="container" aria-label={`Artículos de ${c.label}`}>
+    {posts.length > 0 ? (
+      <ul role="list" class="posts">
+        {posts.map((p) => <li><PostCard post={p} /></li>)}
+      </ul>
+    ) : (
+      <p class="empty">Todavía no hay artículos de {c.label}. Pronto. Mientras tanto, <a href="/blog/" class="link">mira los demás</a>.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .posts { display: grid; gap: 16px; max-width: var(--narrow); }
+  .empty { padding: 1.2rem 1.3rem; border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--text-muted); max-width: var(--narrow); }
+</style>

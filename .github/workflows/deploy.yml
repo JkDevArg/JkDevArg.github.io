@@ -1,0 +1,48 @@
+# Compila el blog y lo publica en GitHub Pages cada vez que se sube algo a main.
+# Tambien se puede lanzar a mano desde la pestana Actions ("Run workflow").
+name: Publicar blog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permisos minimos: leer el codigo y publicar en Pages, nada mas.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Si llegan dos publicaciones seguidas, gana la ultima.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

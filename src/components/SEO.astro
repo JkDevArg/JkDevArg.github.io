@@ -1,0 +1,87 @@
+---
+// Todo lo que va en <head> para buscadores y redes sociales.
+import { SITE, SOCIAL } from '../site.config';
+
+export interface Props {
+  title?: string; // sin el nombre del sitio: se anade solo
+  description?: string;
+  image?: string; // ruta absoluta (/og/default.jpg) o URL completa
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  breadcrumbs?: { name: string; path: string }[];
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = SITE.ogImage,
+  type = 'website',
+  noindex = false,
+  breadcrumbs = [],
+  jsonLd = [],
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const imageUrl = new URL(image, SITE.url).href;
+const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1';
+
+// Quien escribe: Google asocia los articulos a esta persona.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE.url}/#autor`,
+  name: SITE.author,
+  jobTitle: SITE.role,
+  url: `${SITE.url}/sobre-mi/`,
+  knowsAbout: ['Seguridad en la nube', 'AWS', 'Google Cloud', 'Microsoft Azure', 'IAM', 'Pentesting'],
+  sameAs: SOCIAL.filter((s) => s.sameAs).map((s) => s.href),
+};
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#web`,
+  name: SITE.title,
+  url: `${SITE.url}/`,
+  description: SITE.description,
+  inLanguage: SITE.lang,
+  author: { '@id': `${SITE.url}/#autor` },
+};
+const breadcrumbList = breadcrumbs.length > 0 && {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Inicio', path: '/' }, ...breadcrumbs].map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    item: new URL(b.path, SITE.url).href,
+  })),
+};
+const structured = [person, website, ...(breadcrumbList ? [breadcrumbList] : []), ...jsonLd];
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={SITE.author} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+<link rel="alternate" type="application/rss+xml" title={`${SITE.title} (RSS)`} href="/rss.xml" />
+
+<script type="application/ld+json" set:html={JSON.stringify(structured)} />

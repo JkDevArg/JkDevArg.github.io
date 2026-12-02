@@ -1,0 +1,44 @@
+---
+// Pagina "Sobre mi". Completala a tu gusto: experiencia, certificaciones,
+// como contactarte. Es la pagina que Google asocia a tu nombre.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, SOCIAL } from '../site.config';
+import '../styles/prose.css';
+
+const github = SOCIAL.find((s) => s.label === 'GitHub');
+---
+
+<BaseLayout
+  title="Sobre mí"
+  description={`${SITE.author}, ${SITE.role}. Seguridad ofensiva y arquitectura cloud en AWS, Google Cloud y Azure.`}
+  type="article"
+  breadcrumbs={[{ name: 'Sobre mí', path: '/sobre-mi/' }]}
+>
+  <section class="container narrow page-head">
+    <p class="eyebrow">Sobre mí</p>
+    <h1>{SITE.author}</h1>
+    <p>{SITE.role}</p>
+  </section>
+
+  <div class="container narrow prose">
+    <p>
+      Trabajo en seguridad ofensiva y arquitectura cloud. Reviso entornos en AWS, Google Cloud y Azure buscando lo que
+      un atacante aprovecharía primero (identidades con más permisos de los necesarios, configuraciones expuestas,
+      credenciales que nadie rota) y ayudo a corregirlo.
+    </p>
+    <p>
+      Este blog es el material de apoyo de mis <a href="/charlas/">charlas y capacitaciones</a>: cada tema que presento
+      tiene aquí su versión escrita, con los comandos, las políticas y los pasos para reproducirlo en tu propio entorno.
+    </p>
+    <p>
+      También soy co-fundador de <a href="https://hackl4bs.com/" rel="noopener" target="_blank">HackL4bs</a>, una
+      comunidad de ciberseguridad práctica en Perú.
+    </p>
+    <h2>Contacto</h2>
+    <p>
+      {github && <>Mi código está en <a href={github.href} rel="noopener" target="_blank">GitHub</a>. </>}
+      Si encuentras un error en un artículo, puedes proponer la corrección directamente desde el enlace al final de cada
+      uno.
+    </p>
+  </div>
+</BaseLayout>
