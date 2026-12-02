@@ -195,3 +195,6 @@ Y dos herramientas de código abierto que uso en casi todas las revisiones:
 
 El mínimo privilegio no se consigue de una vez: se consigue midiendo qué se usa y recortando
 lo demás, de forma periódica.
+
+> ¿Trabajas con Google Cloud? Los mismos hallazgos, con sus nombres en GCP y una tabla de
+> equivalencias: [Lo que un pentester siempre encuentra en Google Cloud](/blog/iam-minimo-privilegio-gcp/).
