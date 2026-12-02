@@ -5,9 +5,6 @@ date: 2026-12-01
 cloud: aws
 tags: [IAM, Mínimo privilegio, Pentesting, Access Analyzer]
 talk: 2026-10-03-aws-community-day
-# BORRADOR: revisalo y ajustalo a lo que presentaste. Cuando este listo,
-# cambia a draft: false (o borra la linea) y sube el cambio.
-draft: true
 ---
 
 En la nube, la identidad es el perímetro. Cuando reviso una cuenta de AWS, los hallazgos que
@@ -34,7 +31,8 @@ El hallazgo más común. Políticas que se escribieron "para que funcione" y nun
 ```
 
 `s3:*` sobre `*` no solo permite leer y escribir objetos: también cambiar políticas de bucket,
-desactivar el bloqueo de acceso público o borrar el versionado. Lo que la aplicación necesitaba
+desactivar el bloqueo de acceso público, suspender el versionado o borrar las versiones
+anteriores de los objetos, en todos los buckets de la cuenta. Lo que la aplicación necesitaba
 era bastante menos:
 
 ```json
@@ -55,9 +53,10 @@ Acciones concretas, sobre el recurso concreto.
 ## 2. `iam:PassRole` sin restricciones
 
 Es el camino de escalada favorito. `iam:PassRole` permite entregarle un rol a un servicio. Si
-alguien puede crear una función Lambda (`lambda:CreateFunction`) y pasarle **cualquier** rol,
-puede pasarle uno con permisos de administrador y ejecutar código con esos permisos, aunque su
-propia identidad sea limitada.
+alguien puede crear una función Lambda (`lambda:CreateFunction`), pasarle **cualquier** rol e
+invocarla (`lambda:InvokeFunction`, o un disparador que la ejecute), puede pasarle uno con
+permisos de administrador y ejecutar código con esos permisos, aunque su propia identidad sea
+limitada.
 
 La corrección es acotar qué rol se puede pasar y a qué servicio:
 
