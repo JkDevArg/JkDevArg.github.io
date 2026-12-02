@@ -109,3 +109,13 @@
 .prose .token.atrule, .prose .token.attr-value, .prose .token.keyword { color: #c792ea; }
 .prose .token.function, .prose .token.class-name { color: #82aaff; }
 .prose .token.regex, .prose .token.important, .prose .token.variable, .prose .token.parameter { color: #f78c6c; }
+
+/* Listas de verificacion ("- [ ]" en Markdown): la casilla reemplaza a la vinyeta */
+.prose li.task-list-item { list-style: none; margin-left: -1.3em; padding-left: 1.55em; text-indent: -1.55em; }
+.prose li.task-list-item > input[type='checkbox'] {
+  width: 1em;
+  height: 1em;
+  margin: 0 0.6em 0 0;
+  vertical-align: -0.12em;
+  accent-color: var(--accent);
+}
