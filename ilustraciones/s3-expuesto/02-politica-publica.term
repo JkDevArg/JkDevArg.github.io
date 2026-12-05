@@ -1,0 +1,20 @@
+# titulo: Principal "*": BPA la rechaza; sin BPA, el bucket queda abierto
+$ aws s3api put-bucket-policy --bucket exportes-app-ejemplo --policy file://politica-publica.json
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the PutBucketPolicy operation (reached max retries: 0): Access Denied
+# Alguien "resuelve" el error quitando el bloqueo del bucket:
+$ aws s3api delete-public-access-block --bucket exportes-app-ejemplo
+$ aws s3api put-bucket-policy --bucket exportes-app-ejemplo --policy file://politica-publica.json
+$ aws s3api get-bucket-policy-status --bucket exportes-app-ejemplo
+{
+    "PolicyStatus": {
+        "IsPublic": true
+    }
+}
+# Desde cualquier lugar, sin credenciales:
+$ aws s3api get-object --bucket exportes-app-ejemplo --key crm/clientes-2026.csv copia.csv --no-sign-request --query ContentLength
+121
+$ cat copia.csv
+id,nombre,correo,plan
+1001,Cliente Ficticio Uno,uno@example.com,premium
+1002,Cliente Ficticio Dos,dos@example.com,basico

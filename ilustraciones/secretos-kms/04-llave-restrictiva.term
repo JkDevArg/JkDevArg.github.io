@@ -1,0 +1,15 @@
+# titulo: Política de llave restrictiva: sin delegar el uso en IAM
+$ aws kms put-key-policy --key-id 9cc3bf61-152d-4bfa-b357-b173c5190c16 --policy-name default --policy file://llave-restrictiva.json
+# Como analista (su política IAM sigue permitiendo kms:Decrypt en *):
+$ aws kms decrypt --ciphertext-blob fileb://cifrado.bin --query KeyId --output text
+arn:aws:kms:us-east-1:000000000000:key/9cc3bf61-152d-4bfa-b357-b173c5190c16
+# En AWS real: AccessDenied. Floci 2.6 deja decidir a IAM aunque la llave no delegue.
+$ aws kms put-key-policy --key-id 9cc3bf61-152d-4bfa-b357-b173c5190c16 --policy-name default --policy file://llave-restrictiva-con-deny.json
+# Con un Deny explícito para todos menos app-pagos. Como analista:
+$ aws kms decrypt --ciphertext-blob fileb://cifrado.bin --query KeyId --output text
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the Decrypt operation (reached max retries: 0): User is not authorized to perform: kms:Decrypt
+# Como app-pagos, directo a KMS (sin kms:ViaService):
+$ aws kms decrypt --ciphertext-blob fileb://cifrado.bin --query KeyId --output text
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the Decrypt operation (reached max retries: 0): User is not authorized to perform: kms:Decrypt

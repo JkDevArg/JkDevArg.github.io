@@ -1,0 +1,21 @@
+# titulo: Resumen por sección, sacado de los TSV de la corrida
+$ bash resumen.sh
+EMULADOR      SECCION                  OK        FALLA  NO_SOPORTADO
+floci         1 Servicios basicos      11        0      0
+floci         2 IAM: dev-limitado      5         6      0
+floci         3 Llave inventada        0         1      0
+floci         4 Comandos de articulos  2         0      0
+floci         5 IAM avanzado           4         5      0
+floci         TOTAL                    22 de 34         
+floci-iam     1 Servicios basicos      11        0      0
+floci-iam     2 IAM: dev-limitado      11        0      0
+floci-iam     3 Llave inventada        1         0      0
+floci-iam     4 Comandos de articulos  2         0      0
+floci-iam     5 IAM avanzado           9         0      0
+floci-iam     TOTAL                    34 de 34         
+aws-emulator  1 Servicios basicos      11        0      0
+aws-emulator  2 IAM: dev-limitado      11        0      0
+aws-emulator  3 Llave inventada        1         0      0
+aws-emulator  4 Comandos de articulos  2         0      0
+aws-emulator  5 IAM avanzado           9         0      0
+aws-emulator  TOTAL                    34 de 34         

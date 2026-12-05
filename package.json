@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "og": "node scripts/og.mjs",
+    "render": "node scripts/render.mjs",
     "astro": "astro"
   },
   "dependencies": {

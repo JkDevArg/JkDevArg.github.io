@@ -1,0 +1,13 @@
+# titulo: Después: rol propio con solo dynamodb:GetItem sobre la tabla
+$ aws lambda update-function-configuration --function-name fn-consultar-pedido --role arn:aws:iam::000000000000:role/rol-fn-consultar-pedido --query Role --output text
+arn:aws:iam::000000000000:role/rol-fn-consultar-pedido
+$ aws lambda invoke --function-name fn-consultar-pedido --cli-binary-format raw-in-base64-out --payload '{"accion":"leer"}' salida.json --query StatusCode && cat salida.json && echo
+200
+{"accion": "leer", "como": "arn:aws:sts::000000000000:assumed-role/rol-fn-consultar-pedido/fn-consultar-pedido", "resultado": {"id": {"S": "1"}, "cliente": {"S": "cliente-ficticio-01"}, "total": {"N": "120"}}}
+$ aws lambda invoke --function-name fn-consultar-pedido --cli-binary-format raw-in-base64-out --payload '{"accion":"listar"}' salida.json --query StatusCode && cat salida.json && echo
+200
+{"accion": "listar", "como": "arn:aws:sts::000000000000:assumed-role/rol-fn-consultar-pedido/fn-consultar-pedido", "error": "AccessDeniedException", "mensaje": "User is not authorized to perform: dynamodb:Scan"}
+$ aws lambda invoke --function-name fn-consultar-pedido --cli-binary-format raw-in-base64-out --payload '{"accion":"escribir"}' salida.json --query StatusCode && cat salida.json && echo
+200
+{"accion": "escribir", "como": "arn:aws:sts::000000000000:assumed-role/rol-fn-consultar-pedido/fn-consultar-pedido", "error": "AccessDeniedException", "mensaje": "User is not authorized to perform: dynamodb:PutItem"}
+# Floci aplica IAM a las llamadas que hace el código con las credenciales del rol de ejecución

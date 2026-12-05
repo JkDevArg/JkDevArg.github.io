@@ -1,0 +1,15 @@
+# titulo: Otra cuenta lee el secreto: Floci 2.6 no aplica la política de recurso
+# Como lector-externo, un usuario de la segunda cuenta (ID generado por Floci al crearla):
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::182674566821:user/lector-externo
+$ aws secretsmanager get-resource-policy --secret-id prod/pagos/db --query ResourcePolicy
+null
+$ aws secretsmanager get-secret-value --secret-id arn:aws:secretsmanager:us-east-1:000000000000:secret:prod/pagos/db-2Q7NUX --query SecretString --output text
+{"usuario":"app_pagos","clave":"Ficticia-NoEsReal-2026","host":"db.ejemplo.internal"}
+# Ahora con un Deny explícito para esa cuenta en la política del secreto:
+$ aws secretsmanager put-resource-policy --secret-id prod/pagos/db --resource-policy file://recurso-deny-externa.json --query Name
+"prod/pagos/db"
+$ aws secretsmanager get-secret-value --secret-id arn:aws:secretsmanager:us-east-1:000000000000:secret:prod/pagos/db-2Q7NUX --query SecretString --output text
+{"usuario":"app_pagos","clave":"Ficticia-NoEsReal-2026","host":"db.ejemplo.internal"}
+# En AWS real fallan las dos: sin Allow en la política de recurso no hay acceso
+# entre cuentas, la llave tampoco lo permite, y un Deny explícito siempre gana.

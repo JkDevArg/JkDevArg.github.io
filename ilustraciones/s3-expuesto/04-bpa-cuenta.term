@@ -1,0 +1,14 @@
+# titulo: Block Public Access de la cuenta: manda aunque el bucket no tenga el suyo
+$ aws s3api delete-public-access-block --bucket exportes-app-ejemplo
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4572/exportes-app-ejemplo/crm/clientes-2026.csv
+200
+# PutPublicAccessBlock de S3 Control (cuenta), firmado con SigV4 por curl
+$ curl -s -X PUT --aws-sigv4 'aws:amz:us-east-1:s3' --user test:test -H 'x-amz-account-id: 000000000000' --data @bpa-cuenta.xml -w '%{http_code}\n' http://127.0.0.1:4572/v20180820/configuration/publicAccessBlock
+200
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4572/exportes-app-ejemplo/crm/clientes-2026.csv
+403
+# La corrección de fondo: borrar la declaración pública
+$ aws s3api delete-bucket-policy --bucket exportes-app-ejemplo
+$ aws s3api get-bucket-policy-status --bucket exportes-app-ejemplo
+
+aws: [ERROR]: An error occurred (NoSuchBucketPolicy) when calling the GetBucketPolicyStatus operation (reached max retries: 0): The bucket policy does not exist

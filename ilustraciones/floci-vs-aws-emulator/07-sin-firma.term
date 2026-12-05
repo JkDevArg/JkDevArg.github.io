@@ -1,0 +1,9 @@
+# titulo: Petición sin firmar (anónima) al bucket privado lab-secreto
+# Floci con FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED=true
+$ aws s3api list-objects-v2 --bucket lab-secreto --no-sign-request --query Contents[].Key
+[
+    "secreto.txt"
+]
+# AWS Emulator
+$ aws s3api list-objects-v2 --bucket lab-secreto --no-sign-request --query Contents[].Key
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation (reached max retries: 0): Access Denied

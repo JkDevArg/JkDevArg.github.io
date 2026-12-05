@@ -1,0 +1,17 @@
+# titulo: VPC de tres capas en dos AZ: subredes, NAT y rutas
+$ aws ec2 describe-subnets --filters Name=vpc-id,Values=vpc-5d4fb259 --query 'sort_by(Subnets,&CidrBlock)[].[Tags[?Key==`Name`]|[0].Value,CidrBlock,AvailabilityZone,MapPublicIpOnLaunch]' --output text
+publica-a	10.20.0.0/24	us-east-1a	False
+publica-b	10.20.1.0/24	us-east-1b	False
+app-a	10.20.10.0/24	us-east-1a	False
+app-b	10.20.11.0/24	us-east-1b	False
+datos-a	10.20.20.0/24	us-east-1a	False
+datos-b	10.20.21.0/24	us-east-1b	False
+$ aws ec2 describe-nat-gateways --filter Name=vpc-id,Values=vpc-5d4fb259 --query 'NatGateways[].[Tags[0].Value,SubnetId,State,NatGatewayAddresses[0].PublicIp]' --output text
+nat-b	subnet-53a9377b	available	203.0.113.2
+nat-a	subnet-73116f91	available	203.0.113.1
+$ aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-5d4fb259 Name=association.main,Values=false --query "RouteTables[].[Tags[0].Value,join(', ',Routes[].join(' -> ',[DestinationCidrBlock,GatewayId||NatGatewayId]))]" --output text
+rt-app-a	10.20.0.0/16 -> local, 0.0.0.0/0 -> nat-b1439bb850e19402b
+rt-datos	10.20.0.0/16 -> local
+rt-app-b	10.20.0.0/16 -> local, 0.0.0.0/0 -> nat-15b959d6812f6e0cd
+rt-publica	10.20.0.0/16 -> local, 0.0.0.0/0 -> igw-f0cc86a6
+# rt-datos no tiene ruta 0.0.0.0/0: sin IGW ni NAT, solo 'local' dentro de la VPC

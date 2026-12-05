@@ -1,0 +1,16 @@
+# titulo: Endpoints privados y VPC Flow Logs
+$ aws ec2 create-vpc-endpoint --vpc-id vpc-5d4fb259 --vpc-endpoint-type Gateway --service-name com.amazonaws.us-east-1.s3 --route-table-ids rtb-f7426703 rtb-7b6359f0 --policy-document file://C:/Users/SkarY/Downloads/lab-emuladores-aws/notas/vpc-referencia/politicas/endpoint-s3.json --query 'VpcEndpoint.[VpcEndpointId,VpcEndpointType,State]' --output text
+vpce-18db50533e4d60230	Gateway	available
+$ aws ec2 modify-vpc-attribute --vpc-id vpc-5d4fb259 --enable-dns-hostnames
+$ aws ec2 create-vpc-endpoint --vpc-id vpc-5d4fb259 --vpc-endpoint-type Interface --service-name com.amazonaws.us-east-1.secretsmanager --subnet-ids subnet-17c884ff subnet-49b45cc7 --security-group-ids sg-c4a955b1fbf7b3455 --private-dns-enabled --query 'VpcEndpoint.[VpcEndpointId,VpcEndpointType,PrivateDnsEnabled,length(NetworkInterfaceIds)]' --output text
+vpce-072f7b904a6f8ea2a	Interface	True	2
+$ aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=vpc-5d4fb259 Name=vpc-endpoint-type,Values=Gateway --query 'VpcEndpoints[0].RouteTableIds' --output text
+rtb-f7426703	rtb-7b6359f0
+$ aws ec2 describe-route-tables --route-table-ids rtb-f7426703 --query 'RouteTables[0].Routes[].[DestinationCidrBlock||DestinationPrefixListId,GatewayId||NatGatewayId]' --output text
+10.20.0.0/16	local
+0.0.0.0/0	nat-b1439bb850e19402b
+# en AWS aquí aparecería también la ruta pl-xxxx (prefix list de S3) -> vpce-...; Floci 2.6 no la agrega
+$ aws ec2 create-flow-logs --resource-type VPC --resource-ids vpc-5d4fb259 --traffic-type ALL --log-destination-type cloud-watch-logs --log-group-name /vpc/vpc-app/flow-logs --deliver-logs-permission-arn arn:aws:iam::000000000000:role/vpc-flow-logs --query FlowLogIds --output text
+fl-6ea6344330e3dd4f4
+$ aws ec2 describe-flow-logs --query 'FlowLogs[].[ResourceId,TrafficType,LogDestinationType,LogGroupName,FlowLogStatus]' --output text
+vpc-5d4fb259	ALL	cloud-watch-logs	/vpc/vpc-app/flow-logs	ACTIVE

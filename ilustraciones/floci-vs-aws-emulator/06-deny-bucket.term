@@ -1,0 +1,11 @@
+# titulo: Política de bucket con Deny para "*": ¿alcanza al administrador?
+# AWS Emulator, con la llave del propio emulador (user/emulator)
+$ aws s3api put-bucket-policy --bucket cap-bloqueado --policy file://deny.json
+$ aws s3api get-object --bucket cap-bloqueado --key hola.txt b.txt --query ContentLength
+aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation (reached max retries: 0): User: arn:aws:iam::000000000000:user/emulator is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::cap-bloqueado/hola.txt" with an explicit deny in a resource-based policy
+# Floci con IAM, como root (test/test)
+$ aws s3api get-object --bucket cap-bloqueado --key hola.txt b.txt --query ContentLength
+29
+# Floci por defecto
+$ aws s3api get-object --bucket cap-bloqueado --key hola.txt b.txt --query ContentLength
+29

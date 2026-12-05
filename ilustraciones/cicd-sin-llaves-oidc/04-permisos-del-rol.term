@@ -1,0 +1,7 @@
+# titulo: Con esas credenciales: solo lo que el rol permite
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:sts::000000000000:assumed-role/gha-desplegar-prod/GitHubActions
+$ aws s3 cp index.html s3://sitio-mi-app-prod/index.html
+Completed 16 Bytes/16 Bytes (155 Bytes/s) with 1 file(s) remainingupload: .\index.html to s3://sitio-mi-app-prod/index.html         
+$ aws iam list-users
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListUsers operation (reached max retries: 0): User is not authorized to perform: iam:ListUsers

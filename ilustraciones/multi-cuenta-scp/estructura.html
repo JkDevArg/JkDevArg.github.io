@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x740"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="690" viewBox="0 0 1152 690" xmlns="http://www.w3.org/2000/svg">
+  <text x="32" y="46" class="titulo">La organización del laboratorio y dónde se aplica cada SCP</text>
+  <text x="32" y="72" class="sub">Las SCPs bajan por herencia: raíz → OU → cuenta. La cuenta de administración queda fuera de su alcance.</text>
+
+  <!-- Cuenta de administracion -->
+  <rect x="32" y="98" width="356" height="112" rx="12" class="caja" stroke="#ff9900"/>
+  <text x="52" y="124" class="etq" fill="#ff9900">Cuenta de administración</text>
+  <text x="52" y="150" class="t">000000000000</text>
+  <text x="52" y="174" class="tc">Crea la organización, las OUs y las SCPs.</text>
+  <text x="52" y="196" class="tc">Ninguna SCP la limita, aunque cuelgue de la raíz.</text>
+  <path d="M388 146 L 420 146" class="flecha" stroke-dasharray="5 4"/>
+
+  <!-- Raiz -->
+  <rect x="420" y="98" width="320" height="112" rx="12" class="caja" stroke="#22d3ee"/>
+  <text x="440" y="124" class="etq" fill="#22d3ee">Raíz</text>
+  <text x="484" y="124" class="m" fill="#8b93a3">r-rhcj</text>
+  <rect x="440" y="138" width="134" height="28" rx="7" fill="#0f1420" stroke="#22d3ee"/>
+  <text x="452" y="157" class="m" fill="#22d3ee">barandas-base</text>
+  <rect x="584" y="138" width="134" height="28" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="596" y="157" class="m" fill="#8b93a3">FullAWSAccess</text>
+  <text x="440" y="194" class="tc">Aplica a todas las cuentas miembro.</text>
+
+  <!-- Como se evalua -->
+  <rect x="772" y="98" width="348" height="112" rx="12" fill="#0f1420" stroke="#2b3344"/>
+  <text x="792" y="124" class="etq" fill="#7c8493">Cómo se evalúa</text>
+  <text x="792" y="150" class="tc">Una acción tiene que estar permitida en cada</text>
+  <text x="792" y="170" class="tc">nivel y no estar denegada en ninguno.</text>
+  <text x="792" y="194" class="tc">Las SCPs no dan permisos: solo los recortan.</text>
+
+  <!-- Conectores -->
+  <path d="M580 210 L 580 232" class="flecha"/>
+  <path d="M212 232 L 952 232" class="flecha"/>
+  <path d="M212 232 L 212 254" class="flecha"/>
+  <path d="M580 232 L 580 254" class="flecha"/>
+  <path d="M952 232 L 952 254" class="flecha"/>
+
+  <!-- OU Seguridad -->
+  <rect x="32" y="256" width="360" height="270" rx="14" class="zona"/>
+  <text x="52" y="282" class="etq" fill="#c7ccd6">OU Seguridad</text>
+  <rect x="52" y="294" width="206" height="28" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="64" y="313" class="m" fill="#8b93a3">solo lo de la raíz</text>
+  <text x="52" y="346" class="tc">≈ Security OU de la AWS SRA. Sin límite</text>
+  <text x="52" y="366" class="tc">de regiones: vigila todas las regiones.</text>
+  <rect x="52" y="384" width="320" height="58" rx="10" class="caja"/>
+  <text x="70" y="408" class="t">seguridad-herramientas</text>
+  <text x="70" y="430" class="m">547921961038 · Security Tooling</text>
+  <rect x="52" y="454" width="320" height="58" rx="10" class="caja"/>
+  <text x="70" y="478" class="t">archivo-registros</text>
+  <text x="70" y="500" class="m">936183511077 · Log Archive</text>
+
+  <!-- OU Produccion -->
+  <rect x="412" y="256" width="352" height="270" rx="14" class="zona"/>
+  <text x="432" y="282" class="etq" fill="#c7ccd6">OU Produccion</text>
+  <rect x="432" y="294" width="180" height="28" rx="7" fill="#0f1420" stroke="#22d3ee"/>
+  <text x="444" y="313" class="m" fill="#22d3ee">regiones-aprobadas</text>
+  <text x="432" y="346" class="tc">Solo sa-east-1, menos los servicios</text>
+  <text x="432" y="366" class="tc">globales de la lista NotAction.</text>
+  <rect x="432" y="384" width="312" height="128" rx="10" class="caja"/>
+  <text x="450" y="408" class="t">app-prod</text>
+  <text x="530" y="408" class="m">788962035924</text>
+  <text x="450" y="434" class="m">admin-app</text>
+  <text x="532" y="434" class="tc">AdministratorAccess</text>
+  <text x="450" y="458" class="m">OrganizationAccountAccessRole</text>
+  <text x="450" y="480" class="tc">exceptuado en la regla de CloudTrail y</text>
+  <text x="450" y="500" class="tc">protegido contra cambios (v2)</text>
+
+  <!-- OU Sandbox -->
+  <rect x="784" y="256" width="336" height="270" rx="14" class="zona"/>
+  <text x="804" y="282" class="etq" fill="#c7ccd6">OU Sandbox</text>
+  <rect x="804" y="294" width="180" height="28" rx="7" fill="#0f1420" stroke="#22d3ee"/>
+  <text x="816" y="313" class="m" fill="#22d3ee">regiones-aprobadas</text>
+  <text x="804" y="346" class="tc">La misma restricción de regiones</text>
+  <text x="804" y="366" class="tc">para las pruebas de los equipos.</text>
+  <rect x="804" y="384" width="296" height="58" rx="10" class="caja"/>
+  <text x="822" y="408" class="t">sandbox-dev</text>
+  <text x="822" y="430" class="m">532357969786</text>
+
+  <!-- Leyenda de SCPs -->
+  <rect x="32" y="550" width="556" height="116" rx="12" class="caja"/>
+  <text x="52" y="576" class="etq" fill="#22d3ee">barandas-base · en la raíz</text>
+  <text x="52" y="600" class="m">Deny organizations:LeaveOrganization</text>
+  <text x="52" y="620" class="m">Deny cloudtrail:StopLogging, DeleteTrail, UpdateTrail,</text>
+  <text x="88" y="638" class="m">PutEventSelectors (salvo OrganizationAccountAccessRole)</text>
+  <text x="52" y="656" class="m">Deny cambios de IAM a ese rol, salvo él mismo (v2)</text>
+
+  <rect x="604" y="550" width="516" height="116" rx="12" class="caja"/>
+  <text x="624" y="576" class="etq" fill="#22d3ee">regiones-aprobadas · OU Produccion y Sandbox</text>
+  <text x="624" y="600" class="m">Deny NotAction [iam:*, organizations:*, sts:*,</text>
+  <text x="660" y="620" class="m">route53:*, cloudfront:*, support:* ...]</text>
+  <text x="624" y="640" class="m">cuando aws:RequestedRegion no es sa-east-1</text>
+</svg>
+</div></body></html>

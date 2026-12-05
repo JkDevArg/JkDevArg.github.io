@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x560"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="508" viewBox="0 0 1152 508" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">El laboratorio: los mismos comandos contra dos emuladores</text>
+  <text x="32" y="72" class="sub">Todo corre en tu máquina. Ninguna llamada sale a una cuenta real de AWS.</text>
+
+  <!-- Tu maquina -->
+  <rect x="32" y="110" width="300" height="300" rx="14" class="caja"/>
+  <text x="56" y="142" class="etq" fill="#22d3ee">Tu máquina</text>
+  <text x="56" y="172" class="t">Windows + Git Bash</text>
+  <rect x="56" y="192" width="252" height="74" rx="10" fill="#0f1420" stroke="#2b3344"/>
+  <text x="74" y="222" class="t">AWS CLI v2</text>
+  <text x="74" y="246" class="m">scripts/pruebas.sh</text>
+  <text x="56" y="300" class="tc">Credenciales de prueba:</text>
+  <text x="56" y="324" class="m">test / test   (Floci)</text>
+  <text x="56" y="346" class="m">EMULATOR…     (AWS Emulator)</text>
+  <text x="56" y="384" class="tc">Sin perfiles reales de ~/.aws</text>
+
+  <!-- Docker -->
+  <rect x="420" y="96" width="700" height="328" rx="16" class="zona"/>
+  <text x="444" y="126" class="etq" fill="#7c8493">Docker Desktop · solo 127.0.0.1</text>
+
+  <!-- Floci -->
+  <rect x="444" y="146" width="300" height="118" rx="12" class="caja" stroke="#22c55e"/>
+  <text x="466" y="178" class="t">Floci 2.6.0</text>
+  <text x="466" y="202" class="m">http://127.0.0.1:4566</text>
+  <text x="466" y="226" class="tc">MIT · sin cuenta · sin telemetría</text>
+  <text x="466" y="248" class="tc">IAM: apagado o FLOCI_..._ENFORCEMENT</text>
+
+  <!-- Consola -->
+  <rect x="800" y="146" width="296" height="118" rx="12" class="caja"/>
+  <text x="822" y="178" class="t">Consola web de Floci (opcional)</text>
+  <text x="822" y="202" class="m">http://127.0.0.1:4500</text>
+  <text x="822" y="226" class="tc">Contenedor aparte que Floci arranca</text>
+  <text x="822" y="248" class="tc">usando docker.sock</text>
+
+  <!-- AWS Emulator -->
+  <rect x="444" y="290" width="300" height="118" rx="12" class="caja" stroke="#ff9900"/>
+  <text x="466" y="322" class="t">AWS Emulator (oficial)</text>
+  <text x="466" y="346" class="m">https://127.0.0.1:9597</text>
+  <text x="466" y="370" class="tc">Certificado y llaves propias</text>
+  <text x="466" y="392" class="tc">Telemetría: EMULATOR_TELEMETRY=off</text>
+
+  <!-- Nota puerto -->
+  <rect x="800" y="290" width="296" height="118" rx="12" fill="#1a1410" stroke="#5c3d12"/>
+  <text x="822" y="322" class="t" fill="#fbbf24">Ojo en Windows</text>
+  <text x="822" y="346" class="tc">El 9297 de la guía caía en un rango</text>
+  <text x="822" y="368" class="tc">reservado por Hyper-V/WSL:</text>
+  <text x="822" y="392" class="m">excludedportrange 9014-9513</text>
+
+  <!-- Flechas -->
+  <path d="M332 230 C 390 230, 390 205, 440 205" class="flecha" marker-end="url(#pf)"/>
+  <path d="M332 290 C 390 290, 390 349, 440 349" class="flecha" marker-end="url(#pf)"/>
+  <path d="M744 205 L 796 205" class="flecha" marker-end="url(#pf)"/>
+
+  <text x="32" y="470" class="tc">Variables que aíslan el laboratorio:</text>
+  <text x="290" y="470" class="m">AWS_ENDPOINT_URL · AWS_CONFIG_FILE (vacío) · AWS_EC2_METADATA_DISABLED=true · AWS_MAX_ATTEMPTS=1</text>
+</svg>
+</div></body></html>

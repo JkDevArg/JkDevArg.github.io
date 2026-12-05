@@ -1,0 +1,14 @@
+# titulo: Con la SCP: AdministratorAccess ya no alcanza
+$ aws iam list-attached-role-policies --role-name admin-app --query 'AttachedPolicies[].PolicyName' --output text
+AdministratorAccess
+$ aws cloudtrail stop-logging --name trail-app
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the StopLogging operation (reached max retries: 0): User is not authorized to perform: cloudtrail:StopLogging
+$ aws cloudtrail delete-trail --name trail-app
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the DeleteTrail operation (reached max retries: 0): User is not authorized to perform: cloudtrail:DeleteTrail
+$ aws organizations leave-organization
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the LeaveOrganization operation (reached max retries: 0): User is not authorized to perform: organizations:LeaveOrganization
+# ahora con la llave del usuario root de app-prod (en Floci: el ID de la cuenta)
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::788962035924:root
+$ aws organizations leave-organization
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the LeaveOrganization operation (reached max retries: 0): User is not authorized to perform: organizations:LeaveOrganization

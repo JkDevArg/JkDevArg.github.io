@@ -1,0 +1,16 @@
+# titulo: Tokens falsificados, sin firma o vencidos: rechazados antes de mirar el rol
+# mismo sub y aud que el token válido, pero firmado con la llave del atacante
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/firmado-por-atacante.jwt
+aws: [ERROR]: An error occurred (InvalidIdentityToken) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): The web identity token signature is invalid
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/kid-desconocido.jwt
+aws: [ERROR]: An error occurred (InvalidIdentityToken) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): Couldn't retrieve verification key from your identity provider, please reference AssumeRoleWithWebIdentity documentation for requirements
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/sin-firma.jwt
+aws: [ERROR]: An error occurred (InvalidIdentityToken) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): The web identity token names no signing key.
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/vencido.jwt
+aws: [ERROR]: An error occurred (ExpiredTokenException) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): The web identity token that was passed is expired or is not valid. Get a new identity token from the identity provider and then retry the request.
+# Floci descargó la configuración y las llaves públicas del emisor:
+$ tail -n 4 emisor.log
+06:10:23 127.0.0.1 "GET /.well-known/openid-configuration HTTP/1.1" 200 -
+06:10:23 127.0.0.1 "GET /.well-known/jwks HTTP/1.1" 200 -
+06:10:45 127.0.0.1 "GET /.well-known/openid-configuration HTTP/1.1" 200 -
+06:10:45 127.0.0.1 "GET /.well-known/jwks HTTP/1.1" 200 -

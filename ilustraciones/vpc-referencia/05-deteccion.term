@@ -1,0 +1,15 @@
+# titulo: Detección de errores típicos con describe-* y --query
+# 1) SG con 22 o 3389 abiertos a internet
+$ aws ec2 describe-security-group-rules --query "SecurityGroupRules[?IsEgress==\`false\` && (CidrIpv4=='0.0.0.0/0' || CidrIpv6=='::/0') && (IpProtocol=='-1' || (FromPort<=\`22\` && ToPort>=\`22\`) || (FromPort<=\`3389\` && ToPort>=\`3389\`))].[GroupId,FromPort,CidrIpv4||CidrIpv6]" --output text
+sg-b79eaa0d3835dd77e	22	0.0.0.0/0
+sg-b79eaa0d3835dd77e	3389	0.0.0.0/0
+# 2) subredes asociadas a una tabla con ruta al IGW... y cuáles son de la capa de datos
+$ aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-5d4fb259 --query "RouteTables[?Routes[?starts_with(GatewayId||'','igw-')]].Associations[].[SubnetId||'(principal)']" --output text
+subnet-73116f91
+subnet-53a9377b
+subnet-7ffe5045
+$ aws ec2 describe-subnets --subnet-ids subnet-73116f91 subnet-53a9377b subnet-7ffe5045 --filters Name=tag:Capa,Values=datos --query 'Subnets[].[SubnetId,Tags[?Key==`Name`]|[0].Value]' --output text
+subnet-7ffe5045	datos-b
+# 3) subredes privadas que asignan IP pública al lanzar
+$ aws ec2 describe-subnets --filters Name=vpc-id,Values=vpc-5d4fb259 Name=tag:Capa,Values=app,datos --query 'Subnets[?MapPublicIpOnLaunch].[SubnetId,Tags[?Key==`Name`]|[0].Value]' --output text
+subnet-17c884ff	app-a

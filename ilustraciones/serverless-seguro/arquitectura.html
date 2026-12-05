@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x780"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="728" viewBox="0 0 1152 728" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Serverless con mínimo privilegio: un control en cada salto</text>
+  <text x="32" y="72" class="sub">Quién entra a la API, qué API puede invocar la función y qué puede tocar cada función con su propio rol.</text>
+
+  <!-- Cliente -->
+  <rect x="32" y="150" width="150" height="92" rx="12" class="caja"/>
+  <text x="52" y="182" class="t">Cliente</text>
+  <text x="52" y="206" class="tc">App web o móvil</text>
+  <text x="52" y="226" class="m">token JWT</text>
+
+  <!-- API Gateway -->
+  <rect x="236" y="118" width="272" height="156" rx="12" class="caja" stroke="#22d3ee"/>
+  <text x="256" y="148" class="etq" fill="#22d3ee">API Gateway (REST)</text>
+  <text x="256" y="176" class="t">api-pedidos · etapa prod</text>
+  <text x="256" y="200" class="tc">Autorizador: Cognito, JWT o IAM</text>
+  <text x="256" y="222" class="tc">Throttling y AWS WAF</text>
+  <text x="256" y="244" class="m">GET /pedidos/{id}</text>
+  <text x="256" y="264" class="tc">Logs de acceso sin cabeceras</text>
+
+  <!-- Política de recurso -->
+  <rect x="236" y="300" width="272" height="126" rx="12" fill="#0f1a14" stroke="#1f5135"/>
+  <text x="256" y="328" class="etq" fill="#4ade80">Política de la función</text>
+  <text x="256" y="352" class="m">Principal: apigateway…</text>
+  <text x="256" y="372" class="m">SourceArn: …/prod/GET/pedidos/*</text>
+  <text x="256" y="392" class="m">SourceAccount: la tuya</text>
+  <text x="256" y="414" class="tc">Ninguna otra API la invoca</text>
+
+  <!-- Lambdas -->
+  <rect x="544" y="104" width="300" height="330" rx="16" class="zona"/>
+  <text x="566" y="132" class="etq" fill="#7c8493">Lambda · sin Function URL</text>
+
+  <rect x="566" y="148" width="256" height="126" rx="12" class="caja" stroke="#ff9900"/>
+  <text x="586" y="176" class="t">fn-consultar-pedido</text>
+  <text x="586" y="200" class="m">rol-fn-consultar-pedido</text>
+  <text x="586" y="222" class="tc">dynamodb:GetItem en pedidos</text>
+  <text x="586" y="242" class="tc">GetSecretValue en pedidos/db</text>
+  <text x="586" y="262" class="tc">logs solo de su grupo</text>
+
+  <rect x="566" y="290" width="256" height="128" rx="12" class="caja" stroke="#ff9900"/>
+  <text x="586" y="318" class="t">fn-crear-pedido</text>
+  <text x="586" y="342" class="m">rol-fn-crear-pedido</text>
+  <text x="586" y="364" class="tc">dynamodb:PutItem en pedidos</text>
+  <text x="586" y="384" class="tc">sin Scan, sin DeleteItem</text>
+  <text x="586" y="404" class="tc">logs solo de su grupo</text>
+
+  <!-- Servicios -->
+  <rect x="904" y="118" width="216" height="86" rx="12" class="caja"/>
+  <text x="924" y="148" class="t">DynamoDB</text>
+  <text x="924" y="172" class="m">table/pedidos</text>
+  <text x="924" y="192" class="tc">Cifrado con KMS</text>
+
+  <rect x="904" y="220" width="216" height="86" rx="12" class="caja"/>
+  <text x="924" y="250" class="t">Secrets Manager</text>
+  <text x="924" y="274" class="m">pedidos/db</text>
+  <text x="924" y="294" class="tc">Rotación automática</text>
+
+  <rect x="904" y="322" width="216" height="110" rx="12" class="caja"/>
+  <text x="924" y="352" class="t">CloudWatch Logs</text>
+  <text x="924" y="376" class="m">/aws/lambda/…</text>
+  <text x="924" y="396" class="tc">Política de protección</text>
+  <text x="924" y="416" class="tc">de datos (enmascarar)</text>
+
+  <!-- Flechas -->
+  <path d="M182 196 L 230 196" class="flecha" marker-end="url(#pf)"/>
+  <path d="M508 196 L 560 200" class="flecha bien" marker-end="url(#pb)"/>
+  <path d="M372 274 L 372 296" class="flecha"/>
+  <path d="M822 190 L 898 166" class="flecha bien" marker-end="url(#pb)"/>
+  <path d="M822 236 L 898 260" class="flecha bien" marker-end="url(#pb)"/>
+  <path d="M822 336 L 898 186" class="flecha bien" marker-end="url(#pb)"/>
+  <path d="M822 392 L 898 380" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- Lo que se evita -->
+  <rect x="32" y="458" width="1088" height="240" rx="14" fill="#1a1214" stroke="#5c2a2a"/>
+  <text x="56" y="492" class="etq" fill="#f87171">Lo que encuentro en las revisiones (y lo que se ve en el laboratorio)</text>
+
+  <circle cx="64" cy="526" r="5" class="f-mal"/>
+  <text x="80" y="531" class="t">Un rol para todas las funciones</text>
+  <text x="80" y="553" class="tc">dynamodb:* sobre "*": una función comprometida lee y borra todo</text>
+
+  <circle cx="64" cy="590" r="5" class="f-mal"/>
+  <text x="80" y="595" class="t">Function URL con AuthType NONE</text>
+  <text x="80" y="617" class="tc">Un endpoint público que se salta la API y su autorizador</text>
+
+  <circle cx="64" cy="654" r="5" class="f-mal"/>
+  <text x="80" y="659" class="t">add-permission sin --source-arn ni --source-account</text>
+  <text x="80" y="679" class="tc">O con --principal '*': otras APIs u otras cuentas invocan la función</text>
+
+  <circle cx="616" cy="526" r="5" class="f-mal"/>
+  <text x="632" y="531" class="t">Secretos en variables de entorno</text>
+  <text x="632" y="553" class="tc">Quien lee la configuración de Lambda lee la contraseña</text>
+
+  <circle cx="616" cy="590" r="5" class="f-mal"/>
+  <text x="632" y="595" class="t">print(event) en los logs</text>
+  <text x="632" y="617" class="tc">Tokens y datos personales en CloudWatch Logs</text>
+
+  <circle cx="616" cy="654" r="5" class="f-bien"/>
+  <text x="632" y="659" class="t">Verde: lo que sí se permite</text>
+  <text x="632" y="679" class="tc">Cada flecha es una acción concreta sobre un recurso concreto</text>
+</svg>
+</div></body></html>

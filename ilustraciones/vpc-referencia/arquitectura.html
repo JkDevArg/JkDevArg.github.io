@@ -1,0 +1,151 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x880"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="830" viewBox="0 0 1152 830" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">VPC de referencia: tres capas en dos zonas de disponibilidad</text>
+  <text x="32" y="72" class="sub">Solo la capa pública toca internet. La app sale por un NAT de su propia AZ. La capa de datos no tiene salida.</text>
+
+  <!-- Internet e IGW -->
+  <rect x="317" y="92" width="210" height="34" rx="9" fill="#0f1420" stroke="#3a4253"/>
+  <text x="422" y="114" class="t" text-anchor="middle">Internet</text>
+  <path d="M422 126 L 422 150" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- VPC -->
+  <rect x="32" y="170" width="780" height="520" rx="16" fill="none" stroke="#c7ccd6" stroke-width="1.5"/>
+  <text x="52" y="198" class="etq" fill="#c7ccd6">VPC vpc-app · 10.20.0.0/16</text>
+  <rect x="332" y="152" width="180" height="34" rx="9" class="caja" stroke="#ff9900"/>
+  <text x="422" y="174" class="m" text-anchor="middle" fill="#ff9900">igw-app (IGW)</text>
+
+  <!-- AZs -->
+  <rect x="48" y="210" width="368" height="464" rx="12" class="zona"/>
+  <text x="66" y="232" class="etq" fill="#7c8493">us-east-1a</text>
+  <rect x="428" y="210" width="368" height="464" rx="12" class="zona"/>
+  <text x="780" y="232" class="etq" fill="#7c8493" text-anchor="end">us-east-1b</text>
+
+  <!-- Capa publica -->
+  <rect x="64" y="244" width="336" height="118" rx="10" class="caja" stroke="#ff9900"/>
+  <text x="82" y="268" class="etq" fill="#ff9900">pública</text>
+  <text x="160" y="268" class="m">publica-a · 10.20.0.0/24</text>
+  <rect x="82" y="284" width="140" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="152" y="306" class="m" text-anchor="middle">ALB · sg-alb</text>
+  <rect x="236" y="284" width="146" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="309" y="306" class="m" text-anchor="middle">nat-a + EIP</text>
+  <text x="82" y="344" class="tc">rt-publica: 0.0.0.0/0 → IGW</text>
+
+  <rect x="444" y="244" width="336" height="118" rx="10" class="caja" stroke="#ff9900"/>
+  <text x="462" y="268" class="etq" fill="#ff9900">pública</text>
+  <text x="540" y="268" class="m">publica-b · 10.20.1.0/24</text>
+  <rect x="462" y="284" width="140" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="532" y="306" class="m" text-anchor="middle">ALB · sg-alb</text>
+  <rect x="616" y="284" width="146" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="689" y="306" class="m" text-anchor="middle">nat-b + EIP</text>
+  <text x="462" y="344" class="tc">rt-publica: 0.0.0.0/0 → IGW</text>
+
+  <!-- Capa app -->
+  <rect x="64" y="384" width="336" height="128" rx="10" class="caja" stroke="#22d3ee"/>
+  <text x="82" y="408" class="etq" fill="#22d3ee">app</text>
+  <text x="160" y="408" class="m">app-a · 10.20.10.0/24</text>
+  <rect x="82" y="424" width="140" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="152" y="446" class="m" text-anchor="middle">App · sg-app</text>
+  <rect x="236" y="424" width="146" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="309" y="446" class="m" text-anchor="middle">ENI endpoint</text>
+  <text x="82" y="482" class="tc">rt-app-a: 0.0.0.0/0 → nat-a</text>
+  <text x="82" y="500" class="tc">S3 → endpoint de gateway</text>
+
+  <rect x="444" y="384" width="336" height="128" rx="10" class="caja" stroke="#22d3ee"/>
+  <text x="462" y="408" class="etq" fill="#22d3ee">app</text>
+  <text x="540" y="408" class="m">app-b · 10.20.11.0/24</text>
+  <rect x="462" y="424" width="140" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="532" y="446" class="m" text-anchor="middle">App · sg-app</text>
+  <rect x="616" y="424" width="146" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="689" y="446" class="m" text-anchor="middle">ENI endpoint</text>
+  <text x="462" y="482" class="tc">rt-app-b: 0.0.0.0/0 → nat-b</text>
+  <text x="462" y="500" class="tc">S3 → endpoint de gateway</text>
+
+  <!-- Capa datos -->
+  <rect x="64" y="534" width="336" height="124" rx="10" class="caja" stroke="#4ade80"/>
+  <text x="82" y="558" class="etq" fill="#4ade80">datos</text>
+  <text x="160" y="558" class="m">datos-a · 10.20.20.0/24</text>
+  <rect x="82" y="574" width="170" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="167" y="596" class="m" text-anchor="middle">BD primaria · sg-bd</text>
+  <text x="82" y="632" class="tc">rt-datos: solo local</text>
+  <text x="82" y="650" class="tc">nacl-datos: 5432 desde app</text>
+
+  <rect x="444" y="534" width="336" height="124" rx="10" class="caja" stroke="#4ade80"/>
+  <text x="462" y="558" class="etq" fill="#4ade80">datos</text>
+  <text x="540" y="558" class="m">datos-b · 10.20.21.0/24</text>
+  <rect x="462" y="574" width="170" height="34" rx="7" fill="#0f1420" stroke="#3a4253"/>
+  <text x="547" y="596" class="m" text-anchor="middle">BD standby · sg-bd</text>
+  <text x="462" y="632" class="tc">rt-datos: solo local</text>
+  <text x="462" y="650" class="tc">nacl-datos: 5432 desde app</text>
+
+  <!-- Flechas de salida de la app hacia su NAT -->
+  <path d="M120 424 L 120 380 L 300 380 L 300 322" class="flecha acento" stroke-dasharray="5 4" marker-end="url(#pc)"/>
+  <path d="M500 424 L 500 380 L 680 380 L 680 322" class="flecha acento" stroke-dasharray="5 4" marker-end="url(#pc)"/>
+  <!-- IGW a los ALB -->
+  <path d="M380 186 L 380 238 L 152 238 L 152 242" class="flecha" marker-end="url(#pf)"/>
+  <path d="M464 186 L 464 238 L 532 238 L 532 242" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- Debajo de la VPC -->
+  <rect x="32" y="710" width="384" height="96" rx="12" class="caja"/>
+  <text x="52" y="736" class="etq" fill="#22d3ee">Endpoints</text>
+  <text x="52" y="760" class="m">Gateway S3 en rt-app-a y rt-app-b,</text>
+  <text x="52" y="778" class="m">política: solo app-tres-capas-archivos</text>
+  <text x="52" y="796" class="m">Interfaz Secrets Manager + private DNS</text>
+
+  <rect x="428" y="710" width="384" height="96" rx="12" class="caja"/>
+  <text x="448" y="736" class="etq" fill="#22d3ee">VPC Flow Logs</text>
+  <text x="448" y="760" class="m">Toda la VPC, tráfico ALL</text>
+  <text x="448" y="778" class="m">→ CloudWatch Logs /vpc/vpc-app/flow-logs</text>
+  <text x="448" y="796" class="m">rol vpc-flow-logs, retención 90 días</text>
+
+  <!-- Columna derecha: tablas de rutas -->
+  <text x="840" y="114" class="etq" fill="#c7ccd6">Tablas de rutas</text>
+
+  <rect x="840" y="128" width="280" height="100" rx="10" class="caja" stroke="#ff9900"/>
+  <text x="858" y="152" class="t">rt-publica</text>
+  <text x="858" y="174" class="m">10.20.0.0/16 → local</text>
+  <text x="858" y="194" class="m">0.0.0.0/0    → igw-app</text>
+  <text x="858" y="216" class="tc">publica-a, publica-b</text>
+
+  <rect x="840" y="242" width="280" height="122" rx="10" class="caja" stroke="#22d3ee"/>
+  <text x="858" y="266" class="t">rt-app-a / rt-app-b</text>
+  <text x="858" y="288" class="m">10.20.0.0/16 → local</text>
+  <text x="858" y="308" class="m">0.0.0.0/0    → nat de su AZ</text>
+  <text x="858" y="328" class="m">pl-63a5400a  → vpce (S3)</text>
+  <text x="858" y="350" class="tc">una tabla por AZ: app-a, app-b</text>
+
+  <rect x="840" y="378" width="280" height="96" rx="10" class="caja" stroke="#4ade80"/>
+  <text x="858" y="402" class="t">rt-datos</text>
+  <text x="858" y="424" class="m">10.20.0.0/16 → local</text>
+  <text x="858" y="444" class="tc">sin IGW, sin NAT</text>
+  <text x="858" y="462" class="tc">datos-a, datos-b</text>
+
+  <rect x="840" y="488" width="280" height="96" rx="10" fill="#0f1420" stroke="#2b3344"/>
+  <text x="858" y="512" class="t">Tabla principal</text>
+  <text x="858" y="534" class="tc">Sin rutas a internet: la usa toda</text>
+  <text x="858" y="554" class="tc">subred que nadie asoció a mano.</text>
+  <text x="858" y="574" class="m" fill="#8b93a3">10.20.0.0/16 → local</text>
+
+  <rect x="840" y="598" width="280" height="92" rx="10" fill="#1a1410" stroke="#5c3d12"/>
+  <text x="858" y="622" class="t" fill="#fbbf24">En Floci 2.6</text>
+  <text x="858" y="644" class="tc">La ruta pl-… → vpce no se agrega;</text>
+  <text x="858" y="664" class="tc">en AWS la crea el endpoint solo.</text>
+  <text x="858" y="682" class="tc">No hay tráfico: solo configuración.</text>
+
+  <!-- Leyenda flechas -->
+  <path d="M840 726 L 880 726" class="flecha acento" stroke-dasharray="5 4" marker-end="url(#pc)"/>
+  <text x="892" y="730" class="tc">salida de la app por su NAT</text>
+  <path d="M840 756 L 880 756" class="flecha" marker-end="url(#pf)"/>
+  <text x="892" y="760" class="tc">entrada desde internet al ALB</text>
+</svg>
+</div></body></html>

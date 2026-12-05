@@ -1,0 +1,15 @@
+# titulo: Proveedor OIDC de GitHub y un rol que solo confía en el environment produccion
+$ aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com
+{
+    "OpenIDConnectProviderArn": "arn:aws:iam::000000000000:oidc-provider/token.actions.githubusercontent.com"
+}
+$ aws iam create-role --role-name gha-desplegar-prod --assume-role-policy-document file://politicas/confianza-prod.json --query Role.Arn --output text
+arn:aws:iam::000000000000:role/gha-desplegar-prod
+$ aws iam put-role-policy --role-name gha-desplegar-prod --policy-name desplegar-sitio --policy-document file://politicas/permisos-despliegue.json
+$ aws iam get-role --role-name gha-desplegar-prod --query 'Role.AssumeRolePolicyDocument.Statement[0].Condition'
+{
+    "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": "repo:mi-org/mi-app:environment:produccion"
+    }
+}

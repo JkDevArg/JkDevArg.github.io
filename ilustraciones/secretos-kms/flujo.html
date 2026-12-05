@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x720"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="668" viewBox="0 0 1152 668" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">GetSecretValue: qué permisos se evalúan en cada salto</text>
+  <text x="32" y="72" class="sub">Secreto cifrado con una llave KMS propia (CMK). Si cualquiera de los dos saltos dice que no, la aplicación no recibe nada.</text>
+
+  <!-- Aplicacion -->
+  <rect x="32" y="112" width="230" height="276" rx="14" class="caja"/>
+  <text x="52" y="142" class="etq" fill="#7c8493">Origen</text>
+  <text x="52" y="172" class="t">Aplicación</text>
+  <text x="52" y="198" class="m">rol app-pagos</text>
+  <text x="52" y="236" class="tc">Credenciales temporales</text>
+  <text x="52" y="256" class="tc">del rol. El secreto no vive</text>
+  <text x="52" y="276" class="tc">en variables de entorno</text>
+  <text x="52" y="296" class="tc">ni en el código: se pide</text>
+  <text x="52" y="316" class="tc">en tiempo de ejecución</text>
+  <text x="52" y="336" class="tc">y se guarda en caché.</text>
+
+  <!-- Secrets Manager -->
+  <rect x="350" y="112" width="340" height="276" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="372" y="142" class="etq" fill="#22d3ee">Salto 1 · Secrets Manager</text>
+  <text x="372" y="172" class="t">¿Puede leer este secreto?</text>
+  <text x="372" y="202" class="tc">Política IAM del rol:</text>
+  <text x="372" y="224" class="m">secretsmanager:GetSecretValue</text>
+  <text x="372" y="254" class="tc">Política de recurso del secreto:</text>
+  <text x="372" y="274" class="tc">obligatoria si el rol es de otra cuenta.</text>
+  <text x="372" y="304" class="tc">SCP y RCP de la organización, si hay.</text>
+  <text x="372" y="334" class="tc">Un Deny explícito en cualquiera gana.</text>
+
+  <!-- KMS -->
+  <rect x="778" y="112" width="342" height="276" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="800" y="142" class="etq" fill="#ff9900">Salto 2 · KMS</text>
+  <text x="800" y="172" class="t">¿Puede usar esta llave?</text>
+  <text x="800" y="202" class="tc">Política de la llave: nombra al rol, o</text>
+  <text x="800" y="222" class="tc">delega en IAM ("Enable IAM User</text>
+  <text x="800" y="242" class="tc">Permissions") e IAM permite kms:Decrypt.</text>
+  <text x="800" y="270" class="m">kms:ViaService =</text>
+  <text x="800" y="290" class="m">secretsmanager.us-east-1.amazonaws.com</text>
+  <text x="800" y="322" class="tc">Contexto de cifrado: SecretARN.</text>
+  <text x="800" y="344" class="tc">Otra cuenta: la llave debe nombrarla.</text>
+
+  <!-- Flechas de ida -->
+  <path d="M262 176 L 346 176" class="flecha" marker-end="url(#pf)"/>
+  <circle cx="304" cy="158" r="11" fill="#0f1420" stroke="#7c8493"/>
+  <text x="304" y="162.5" class="m" text-anchor="middle">1</text>
+  <path d="M690 176 L 774 176" class="flecha" marker-end="url(#pf)"/>
+  <circle cx="732" cy="158" r="11" fill="#0f1420" stroke="#7c8493"/>
+  <text x="732" y="162.5" class="m" text-anchor="middle">2</text>
+
+  <!-- Flechas de vuelta -->
+  <path d="M778 350 L 694 350" class="flecha bien" marker-end="url(#pb)"/>
+  <circle cx="736" cy="332" r="11" fill="#0f1420" stroke="#4ade80"/>
+  <text x="736" y="336.5" class="m" text-anchor="middle" fill="#4ade80">3</text>
+  <path d="M350 350 L 266 350" class="flecha bien" marker-end="url(#pb)"/>
+  <circle cx="308" cy="332" r="11" fill="#0f1420" stroke="#4ade80"/>
+  <text x="308" y="336.5" class="m" text-anchor="middle" fill="#4ade80">4</text>
+
+  <!-- Leyenda de pasos -->
+  <text x="32" y="420" class="tc">1 GetSecretValue  ·  2 Decrypt de la clave de datos, a nombre del rol  ·  3 clave de datos en claro  ·  4 valor del secreto, por TLS</text>
+
+  <!-- Notas inferiores -->
+  <rect x="32" y="448" width="530" height="166" rx="14" class="caja"/>
+  <text x="54" y="478" class="etq" fill="#22d3ee">Qué queda en CloudTrail</text>
+  <text x="54" y="506" class="t">Dos eventos por lectura</text>
+  <text x="54" y="534" class="m">GetSecretValue · secretsmanager.amazonaws.com</text>
+  <text x="54" y="558" class="m">Decrypt · kms.amazonaws.com</text>
+  <text x="54" y="586" class="tc">El Decrypt lleva invokedBy secretsmanager.amazonaws.com y el</text>
+  <text x="54" y="604" class="tc">SecretARN en el contexto de cifrado: así se cruzan los dos.</text>
+
+  <rect x="590" y="448" width="530" height="166" rx="14" class="caja"/>
+  <text x="612" y="478" class="etq" fill="#ff9900">Si el secreto usa aws/secretsmanager</text>
+  <text x="612" y="506" class="t">La llave administrada por AWS no frena a nadie</text>
+  <text x="612" y="534" class="tc">Su política deja usarla, vía Secrets Manager, a cualquier</text>
+  <text x="612" y="556" class="tc">principal de la cuenta: GetSecretValue basta. No sirve para</text>
+  <text x="612" y="578" class="tc">acceso entre cuentas y su política no se puede cambiar.</text>
+  <text x="612" y="600" class="tc">Con una CMK, el salto 2 es un control de verdad.</text>
+
+  <text x="32" y="644" class="tc">Fuente: AWS Secrets Manager User Guide (cifrado y acceso entre cuentas) y AWS KMS Developer Guide (política por defecto).</text>
+</svg>
+</div></body></html>

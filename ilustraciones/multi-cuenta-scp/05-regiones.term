@@ -1,0 +1,19 @@
+# titulo: Restringir regiones: la SCP ingenua rompe IAM; la correcta exceptúa lo global
+# 1) regiones-ingenua (Deny * si la región no es sa-east-1) en la OU Produccion
+$ aws organizations attach-policy --policy-id p-566kb6hy --target-id ou-rhcj-61wmt1gh
+$ aws sqs create-queue --queue-name pedidos --region sa-east-1 --query QueueUrl --output text
+http://localhost:4566/788962035924/pedidos
+# IAM es global: en AWS real sus llamadas siempre llegan como us-east-1
+$ aws iam list-roles --region us-east-1 --query 'Roles[].RoleName' --output text
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListRoles operation (reached max retries: 0): User is not authorized to perform: iam:ListRoles
+# diferencia de Floci: toma la región de la firma, así que IAM firmado para sa-east-1 pasa
+$ aws iam list-roles --region sa-east-1 --query 'Roles[].RoleName' --output text
+OrganizationAccountAccessRole	admin-app
+# 2) se cambia por regiones-aprobadas (NotAction con los servicios globales)
+$ aws organizations attach-policy --policy-id p-efv1v44v --target-id ou-rhcj-61wmt1gh
+$ aws iam list-roles --region us-east-1 --query 'Roles[].RoleName' --output text
+OrganizationAccountAccessRole	admin-app
+$ aws sqs create-queue --queue-name pedidos --region us-east-1 --query QueueUrl --output text
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the CreateQueue operation (reached max retries: 0): User is not authorized to perform: sqs:CreateQueue
+$ aws s3api create-bucket --bucket datos-app-788962035924-eu --region eu-west-1 --create-bucket-configuration LocationConstraint=eu-west-1
+aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateBucket operation (reached max retries: 0): User: arn:aws:sts::788962035924:assumed-role/admin-app/equipo-app is not authorized to perform: s3:CreateBucket on resource: "arn:aws:s3:::datos-app-788962035924-eu" with an explicit deny in a service control policy

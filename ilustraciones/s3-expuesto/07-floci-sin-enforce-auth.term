@@ -1,0 +1,18 @@
+# titulo: Floci con IAM y firmas, pero sin S3_ENFORCE_AUTH
+# Contenedor con FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED y FLOCI_AUTH_VALIDATE_SIGNATURES
+$ aws s3api get-public-access-block --bucket exportes-app-ejemplo --query PublicAccessBlockConfiguration
+{
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+}
+$ aws s3api get-bucket-policy --bucket exportes-app-ejemplo
+
+aws: [ERROR]: An error occurred (NoSuchBucketPolicy) when calling the GetBucketPolicy operation (reached max retries: 0): The bucket policy does not exist
+$ curl -s -w '%{http_code}\n' http://127.0.0.1:4572/exportes-app-ejemplo/crm/clientes-2026.csv
+id,nombre,correo,plan
+1001,Cliente Ficticio Uno,uno@example.com,premium
+1002,Cliente Ficticio Dos,dos@example.com,basico
+200
+# Sin política pública y con BPA activo, el anónimo leyó el objeto. En AWS real: 403.

@@ -1,0 +1,12 @@
+# titulo: Floci 2.6 no aplica AuthType AWS_IAM en las Function URLs
+$ aws lambda update-function-url-config --function-name fn-consultar-pedido --auth-type AWS_IAM --query AuthType --output text
+AWS_IAM
+$ aws lambda remove-permission --function-name fn-consultar-pedido --statement-id url-publica
+$ aws lambda remove-permission --function-name fn-consultar-pedido --statement-id url-publica-invoke
+# AuthType AWS_IAM, ninguna sentencia en la política y una llamada sin firmar:
+$ curl -s 'http://eb14348584263c9aa5a8637c67dea01d.lambda-url.us-east-1.localhost:4575/?id=2' -o /dev/null -w 'sin firmar -> HTTP %{http_code}\n'
+sin firmar -> HTTP 200
+# En AWS real esta llamada no llega a la función: AWS_IAM exige firma SigV4 y permisos.
+# Esta corrección se valida con la documentación de AWS, no con el emulador.
+$ aws lambda delete-function-url-config --function-name fn-consultar-pedido && echo 'Function URL eliminada'
+Function URL eliminada

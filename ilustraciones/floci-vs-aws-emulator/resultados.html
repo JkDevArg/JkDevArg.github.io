@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x820"><style>/*BASE*/
+  svg .num { font: 700 20px I, sans-serif; }
+  svg .peq { font: 500 12px I, sans-serif; fill: #8b93a3; }
+</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="770" viewBox="0 0 1152 770" xmlns="http://www.w3.org/2000/svg">
+  <text x="32" y="46" class="titulo">La misma batería de 34 pruebas contra cada emulador</text>
+  <text x="32" y="72" class="sub">OK = hizo lo mismo que AWS real · FALLA = permitió lo que AWS deniega (o al revés) · NO SOPORTADO = respondió 501</text>
+
+  <!-- Encabezados -->
+  <text x="32" y="122" class="etq" fill="#7c8493">Sección (n.º de pruebas)</text>
+  <text x="470" y="112" class="t">Floci 2.6.0</text>
+  <text x="470" y="130" class="peq">configuración por defecto</text>
+  <text x="694" y="112" class="t">Floci 2.6.0 + IAM</text>
+  <text x="694" y="130" class="peq">IAM_ENFORCEMENT_ENABLED=true</text>
+  <text x="918" y="112" class="t">AWS Emulator</text>
+  <text x="918" y="130" class="peq">1.0.1016, configuración por defecto</text>
+  <line x1="32" y1="146" x2="1120" y2="146" stroke="#2b3344" stroke-width="1.5"/>
+
+  <!-- Fila 1 -->
+  <text x="32" y="184" class="t">Servicios básicos</text><text x="32" y="204" class="peq">S3, DynamoDB, SQS, Secrets Manager, IAM (11)</text>
+  <rect x="460" y="162" width="200" height="50" rx="10" class="caja"/><text x="478" y="194" class="num f-bien">11 OK</text>
+  <rect x="684" y="162" width="200" height="50" rx="10" class="caja"/><text x="702" y="194" class="num f-bien">11 OK</text>
+  <rect x="908" y="162" width="200" height="50" rx="10" class="caja"/><text x="926" y="194" class="num f-bien">11 OK</text>
+
+  <!-- Fila 2 -->
+  <text x="32" y="256" class="t">IAM: usuario dev-limitado</text><text x="32" y="276" class="peq">solo puede leer lab-publico (11)</text>
+  <rect x="460" y="234" width="200" height="50" rx="10" class="caja" stroke="#f87171"/><text x="478" y="266" class="num f-bien">5 OK</text><text x="560" y="266" class="num f-mal">6 FALLA</text>
+  <rect x="684" y="234" width="200" height="50" rx="10" class="caja"/><text x="702" y="266" class="num f-bien">11 OK</text>
+  <rect x="908" y="234" width="200" height="50" rx="10" class="caja"/><text x="926" y="266" class="num f-bien">11 OK</text>
+
+  <!-- Fila 3 -->
+  <text x="32" y="328" class="t">Llave de acceso inventada</text><text x="32" y="348" class="peq">AKIAEJEMPLOINVENTADA (1)</text>
+  <rect x="460" y="306" width="200" height="50" rx="10" class="caja" stroke="#f87171"/><text x="478" y="338" class="num f-mal">1 FALLA</text>
+  <rect x="684" y="306" width="200" height="50" rx="10" class="caja"/><text x="702" y="338" class="num f-bien">1 OK</text>
+  <rect x="908" y="306" width="200" height="50" rx="10" class="caja"/><text x="926" y="338" class="num f-bien">1 OK</text>
+
+  <!-- Fila 4 -->
+  <text x="32" y="400" class="t">Comandos de la nota de IAM</text><text x="32" y="420" class="peq">credential report y Access Analyzer (2)</text>
+  <rect x="460" y="378" width="200" height="50" rx="10" class="caja"/><text x="478" y="410" class="num f-bien">2 OK</text>
+  <rect x="684" y="378" width="200" height="50" rx="10" class="caja"/><text x="702" y="410" class="num f-bien">2 OK</text>
+  <rect x="908" y="378" width="200" height="50" rx="10" class="caja"/><text x="926" y="410" class="num f-bien">2 OK</text>
+
+  <!-- Fila 5 -->
+  <text x="32" y="472" class="t">IAM avanzado</text><text x="32" y="492" class="peq">límite, Deny explícito, SourceIp, MFA, política de bucket (9)</text>
+  <rect x="460" y="450" width="200" height="50" rx="10" class="caja" stroke="#f87171"/><text x="478" y="482" class="num f-bien">4 OK</text><text x="560" y="482" class="num f-mal">5 FALLA</text>
+  <rect x="684" y="450" width="200" height="50" rx="10" class="caja"/><text x="702" y="482" class="num f-bien">9 OK</text>
+  <rect x="908" y="450" width="200" height="50" rx="10" class="caja"/><text x="926" y="482" class="num f-bien">9 OK</text>
+
+  <line x1="32" y1="520" x2="1120" y2="520" stroke="#2b3344" stroke-width="1.5"/>
+  <text x="32" y="556" class="t">Total</text>
+  <text x="478" y="556" class="num f-mal">22 de 34</text>
+  <text x="702" y="556" class="num f-bien">34 de 34</text>
+  <text x="926" y="556" class="num f-bien">34 de 34</text>
+  <text x="180" y="556" class="peq">NO SOPORTADO: 0 en los tres</text>
+  <!-- Sondeos extra -->
+  <text x="32" y="612" class="etq" fill="#7c8493">Sondeos extra, fuera de la batería (no suman al total)</text>
+  <text x="32" y="650" class="t">Deny en política de bucket contra el admin</text><text x="32" y="670" class="peq">AWS real: deniega (también a usuarios de la cuenta)</text>
+  <rect x="460" y="628" width="200" height="50" rx="10" class="caja" stroke="#f87171"/><text x="478" y="660" class="num f-mal">permitió</text>
+  <rect x="684" y="628" width="200" height="50" rx="10" class="caja" stroke="#f87171"/><text x="702" y="660" class="num f-mal">permitió</text><text x="802" y="660" class="peq">root</text>
+  <rect x="908" y="628" width="200" height="50" rx="10" class="caja"/><text x="926" y="660" class="num f-bien">denegó</text>
+  <text x="32" y="722" class="t">Listar bucket privado sin firmar</text><text x="32" y="742" class="peq">--no-sign-request · AWS real: AccessDenied</text>
+  <rect x="460" y="700" width="200" height="50" rx="10" class="caja" stroke="#f87171"/><text x="478" y="732" class="num f-mal">listó</text>
+  <rect x="684" y="700" width="200" height="50" rx="10" class="caja" stroke="#f87171"/><text x="702" y="732" class="num f-mal">listó</text>
+  <rect x="908" y="700" width="200" height="50" rx="10" class="caja"/><text x="926" y="732" class="num f-bien">denegó</text>
+</svg>
+</div></body></html>

@@ -1,0 +1,15 @@
+# titulo: Permiso a apigateway.amazonaws.com sin y con --source-arn
+# 1) Sin condición: cualquier API Gateway puede invocar la función
+$ aws lambda add-permission --function-name fn-consultar-pedido --statement-id apigw --action lambda:InvokeFunction --principal apigateway.amazonaws.com --query Statement --output text
+{"Sid":"apigw","Effect":"Allow","Principal":{"Service":"apigateway.amazonaws.com"},"Action":"lambda:InvokeFunction","Resource":"arn:aws:lambda:us-east-1:000000000000:function:fn-consultar-pedido"}
+$ curl -s http://127.0.0.1:4575/restapis/782ddf447d/prod/_user_request_/pedidos/1 -o /dev/null -w 'api-pedidos -> HTTP %{http_code}\n'
+api-pedidos -> HTTP 200
+$ curl -s http://127.0.0.1:4575/restapis/1c321e281c/prod/_user_request_/pedidos/1 -o /dev/null -w 'api-de-otro-equipo -> HTTP %{http_code}\n'
+api-de-otro-equipo -> HTTP 200
+# 2) Acotado a una API, su etapa, su método y su ruta, y a la cuenta
+$ aws lambda add-permission --function-name fn-consultar-pedido --statement-id apigw-api-pedidos --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn 'arn:aws:execute-api:us-east-1:000000000000:782ddf447d/prod/GET/pedidos/*' --source-account 000000000000 --query Statement --output text
+{"Sid":"apigw-api-pedidos","Effect":"Allow","Principal":{"Service":"apigateway.amazonaws.com"},"Action":"lambda:InvokeFunction","Resource":"arn:aws:lambda:us-east-1:000000000000:function:fn-consultar-pedido","Condition":{"StringEquals":{"AWS:SourceAccount":"000000000000"},"ArnLike":{"AWS:SourceArn":"arn:aws:execute-api:us-east-1:000000000000:782ddf447d/prod/GET/pedidos/*"}}}
+$ curl -s http://127.0.0.1:4575/restapis/782ddf447d/prod/_user_request_/pedidos/1 -o /dev/null -w 'api-pedidos -> HTTP %{http_code}\n'
+api-pedidos -> HTTP 200
+$ curl -s http://127.0.0.1:4575/restapis/1c321e281c/prod/_user_request_/pedidos/1 -o /dev/null -w 'api-de-otro-equipo -> HTTP %{http_code}\n'
+api-de-otro-equipo -> HTTP 500

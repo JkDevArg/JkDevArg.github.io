@@ -1,0 +1,9 @@
+# titulo: La cuenta de administración no está sujeta a SCPs
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:sts::000000000000:assumed-role/admin-gestion/admin-gestion
+$ aws organizations list-policies-for-target --target-id r-rhcj --filter SERVICE_CONTROL_POLICY --query 'Policies[].Name' --output text
+FullAWSAccess	barandas-base
+$ aws cloudtrail stop-logging --name trail-organizacion
+$ aws cloudtrail get-trail-status --name trail-organizacion --query IsLogging
+false
+# la misma acción que la SCP niega en app-prod pasa sin problema en la cuenta de administración
