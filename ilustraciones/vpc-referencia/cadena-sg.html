@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x700"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="650" viewBox="0 0 1152 650" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#4ade80"/>
+    </marker>
+    <marker id="pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Security groups encadenados por referencia, con la NACL detrás</text>
+  <text x="32" y="72" class="sub">Cada capa acepta tráfico solo de lo que lleve el SG de la capa anterior, no de un rango de IPs.</text>
+
+  <!-- Internet -->
+  <rect x="32" y="120" width="150" height="150" rx="12" fill="#0f1420" stroke="#3a4253"/>
+  <text x="107" y="190" class="t" text-anchor="middle">Internet</text>
+  <text x="107" y="214" class="m" text-anchor="middle">0.0.0.0/0</text>
+
+  <!-- sg-alb -->
+  <rect x="236" y="104" width="250" height="182" rx="12" class="caja" stroke="#ff9900"/>
+  <text x="256" y="132" class="etq" fill="#ff9900">sg-alb · ALB</text>
+  <text x="256" y="162" class="tc">Entrada</text>
+  <text x="256" y="184" class="m">tcp 443 desde 0.0.0.0/0</text>
+  <text x="256" y="216" class="tc">Salida</text>
+  <text x="256" y="238" class="m">tcp 8080 hacia sg-app</text>
+  <text x="256" y="268" class="tc">(sin la regla "todo" por defecto)</text>
+
+  <!-- sg-app -->
+  <rect x="540" y="104" width="250" height="182" rx="12" class="caja" stroke="#22d3ee"/>
+  <text x="560" y="132" class="etq" fill="#22d3ee">sg-app · aplicación</text>
+  <text x="560" y="162" class="tc">Entrada</text>
+  <text x="560" y="184" class="m">tcp 8080 desde sg-alb</text>
+  <text x="560" y="216" class="tc">Salida</text>
+  <text x="560" y="238" class="m">todo (por defecto)</text>
+  <text x="560" y="268" class="tc">mejorable: 5432 a sg-bd, 443</text>
+
+  <!-- sg-bd -->
+  <rect x="844" y="104" width="276" height="182" rx="12" class="caja" stroke="#4ade80"/>
+  <text x="864" y="132" class="etq" fill="#4ade80">sg-bd · base de datos</text>
+  <text x="864" y="162" class="tc">Entrada</text>
+  <text x="864" y="184" class="m">tcp 5432 desde sg-app</text>
+  <text x="864" y="216" class="tc">Salida</text>
+  <text x="864" y="238" class="m">ninguna</text>
+  <text x="864" y="268" class="tc">la BD no inicia conexiones</text>
+
+  <!-- Flechas -->
+  <path d="M182 195 L 230 195" class="flecha bien" marker-end="url(#pv)"/>
+  <text x="206" y="186" class="m" text-anchor="middle" fill="#4ade80">443</text>
+  <path d="M486 195 L 534 195" class="flecha bien" marker-end="url(#pv)"/>
+  <text x="510" y="186" class="m" text-anchor="middle" fill="#4ade80">8080</text>
+  <path d="M790 195 L 838 195" class="flecha bien" marker-end="url(#pv)"/>
+  <text x="814" y="186" class="m" text-anchor="middle" fill="#4ade80">5432</text>
+
+  <!-- Internet directo a la BD: no -->
+  <path d="M107 270 L 107 320 L 982 320 L 982 292" class="flecha mal" stroke-dasharray="6 5" marker-end="url(#pr)"/>
+  <text x="300" y="342" class="tc" fill="#f87171">Internet, el ALB u otra instancia de la subred de app sin sg-app: ninguna regla de sg-bd lo permite</text>
+
+  <!-- Comparacion CIDR vs referencia -->
+  <rect x="32" y="372" width="540" height="160" rx="12" fill="#1a1012" stroke="#5c2a2a"/>
+  <text x="52" y="398" class="etq" fill="#f87171">Por CIDR: 5432 desde 10.20.10.0/23</text>
+  <text x="52" y="424" class="tc">Entra cualquier cosa con IP en las subredes de app: un</text>
+  <text x="52" y="446" class="tc">bastión, un job de CI, una Lambda en la VPC o un ENI que</text>
+  <text x="52" y="468" class="tc">alguien lanzó ahí "solo para probar".</text>
+  <text x="52" y="500" class="tc">Si cambian las subredes, la regla queda vieja y nadie</text>
+  <text x="52" y="520" class="tc">se entera.</text>
+
+  <rect x="592" y="372" width="528" height="160" rx="12" fill="#0f1a14" stroke="#1f5133"/>
+  <text x="612" y="398" class="etq" fill="#4ade80">Por referencia: 5432 desde sg-app</text>
+  <text x="612" y="424" class="tc">Entra solo lo que tenga sg-app asociado, en cualquier</text>
+  <text x="612" y="446" class="tc">subred y con cualquier IP privada.</text>
+  <text x="612" y="478" class="tc">Escala solo con Auto Scaling y deja claro en la</text>
+  <text x="612" y="498" class="tc">configuración quién habla con quién.</text>
+  <text x="612" y="520" class="tc">Mismo VPC, o VPC con peering o transit gateway.</text>
+
+  <!-- NACL -->
+  <rect x="32" y="552" width="1088" height="78" rx="12" class="caja"/>
+  <text x="52" y="578" class="etq" fill="#c7ccd6">nacl-datos · segunda línea, en el borde de las subredes de datos</text>
+  <text x="52" y="604" class="m">entrada 100/110: tcp 5432 desde 10.20.10.0/24 y 10.20.11.0/24 · salida 100/110: tcp 1024-65535 hacia ellas · * deny</text>
+  <text x="52" y="622" class="tc">Sin estado: la respuesta necesita su propia regla de salida. Si alguien abre sg-bd por error, la NACL todavía limita quién llega.</text>
+</svg>
+</div></body></html>

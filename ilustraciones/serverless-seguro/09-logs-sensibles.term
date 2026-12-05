@@ -1,0 +1,6 @@
+# titulo: print(event) deja el token del cliente en CloudWatch Logs
+$ curl -s http://127.0.0.1:4575/restapis/782ddf447d/prod/_user_request_/pedidos/2 -H 'Authorization: Bearer eyJ-token-ficticio-de-sesion' -o /dev/null -w 'HTTP %{http_code}\n'
+HTTP 200
+$ aws logs filter-log-events --log-group-name /aws/lambda/fn-consultar-pedido --filter-pattern '"Bearer"' --query 'events[].message' --output text | grep -o -i '"Authorization": "[^"]*"' | sort -u
+"Authorization": "Bearer eyJ-token-ficticio-de-sesion"
+# Quien tenga logs:FilterLogEvents sobre el grupo ya tiene el token de sesión del cliente

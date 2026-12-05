@@ -1,0 +1,15 @@
+# titulo: NACL de la capa de datos: segunda línea, sin estado
+# entrada: 5432 solo desde las subredes de app; salida: puertos efímeros de vuelta a ellas
+$ aws ec2 describe-network-acls --network-acl-ids acl-9899ce1afad8c8623 --query 'NetworkAcls[0].Entries[].[Egress,RuleNumber,Protocol,PortRange.From,PortRange.To,CidrBlock,RuleAction]' --output text
+False	32767	-1	None	None	0.0.0.0/0	deny
+True	32767	-1	None	None	0.0.0.0/0	deny
+False	100	6	5432	5432	10.20.10.0/24	allow
+True	100	6	1024	65535	10.20.10.0/24	allow
+False	110	6	5432	5432	10.20.11.0/24	allow
+True	110	6	1024	65535	10.20.11.0/24	allow
+$ aws ec2 replace-network-acl-association --association-id aclassoc-a699b96c7e8716b55 --network-acl-id acl-9899ce1afad8c8623 --query NewAssociationId --output text
+aclassoc-5d3333acd03811052
+$ aws ec2 replace-network-acl-association --association-id aclassoc-1ff8092319e9ca75f --network-acl-id acl-9899ce1afad8c8623 --query NewAssociationId --output text
+aclassoc-59b4dcf8c5ee7bc09
+$ aws ec2 describe-network-acls --network-acl-ids acl-9899ce1afad8c8623 --query 'NetworkAcls[0].Associations[].SubnetId' --output text
+subnet-7fcdb5ef	subnet-7ffe5045

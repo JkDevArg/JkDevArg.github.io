@@ -1,0 +1,19 @@
+# titulo: Validar la política de recurso antes de aplicarla
+$ aws secretsmanager validate-resource-policy --secret-id prod/pagos/db --resource-policy file://recurso-publica.json
+{
+    "PolicyValidationPassed": false,
+    "ValidationErrors": [
+        {
+            "CheckName": "REFLEXIVE_PRINCIPAL_CHECK",
+            "ErrorMessage": "The resource policy grants broad access to your secret. Amend the policy so that it does not use a wildcard principal."
+        }
+    ]
+}
+$ aws secretsmanager validate-resource-policy --secret-id prod/pagos/db --resource-policy file://recurso-otra-cuenta.json
+{
+    "PolicyValidationPassed": true,
+    "ValidationErrors": []
+}
+$ aws secretsmanager put-resource-policy --secret-id prod/pagos/db --resource-policy file://recurso-publica.json --block-public-policy
+
+aws: [ERROR]: An error occurred (PublicPolicyException) when calling the PutResourcePolicy operation (reached max retries: 0): The BlockPublicPolicy parameter is set to true, and the resource policy did not prevent broad access to the secret.

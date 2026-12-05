@@ -1,0 +1,25 @@
+# titulo: Sin llaves de AWS: el token se cambia por credenciales temporales
+# el runner no tiene ninguna llave de AWS
+$ aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : <not set>                : None             : None
+access_key : <not set>                : None             : None
+secret_key : <not set>                : None             : None
+region     : us-east-1                : env              : ['AWS_REGION', 'AWS_DEFAULT_REGION']
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/environment-produccion.jwt
+{
+    "Credentials": {
+        "AccessKeyId": "ASIAC1H2P46TKTJYDIET",
+        "SecretAccessKey": "(oculto)",
+        "SessionToken": "(oculto)",
+        "Expiration": "2026-12-04T12:10:23.185000+00:00"
+    },
+    "SubjectFromWebIdentityToken": "repo:mi-org/mi-app:environment:produccion",
+    "AssumedRoleUser": {
+        "AssumedRoleId": "AROA0ULCKS4HETP4SRL2:GitHubActions",
+        "Arn": "arn:aws:sts::000000000000:assumed-role/gha-desplegar-prod/GitHubActions"
+    },
+    "PackedPolicySize": 4,
+    "Provider": "https://token.actions.githubusercontent.com",
+    "Audience": "sts.amazonaws.com"
+}

@@ -1,0 +1,17 @@
+# titulo: app-pagos tiene GetSecretValue, pero ningún permiso de KMS
+$ aws iam get-user-policy --user-name app-pagos --policy-name leer-secreto --query PolicyDocument.Statement
+[
+    {
+        "Effect": "Allow",
+        "Action": "secretsmanager:GetSecretValue",
+        "Resource": "arn:aws:secretsmanager:us-east-1:000000000000:secret:prod/pagos/db-2Q7NUX"
+    }
+]
+# Como app-pagos:
+$ aws secretsmanager get-secret-value --secret-id prod/pagos/db --query SecretString --output text
+{"usuario":"app_pagos","clave":"Ficticia-NoEsReal-2026","host":"db.ejemplo.internal"}
+$ aws kms decrypt --ciphertext-blob fileb://cifrado.bin --query KeyId --output text
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the Decrypt operation (reached max retries: 0): User is not authorized to perform: kms:Decrypt
+# En AWS real el GetSecretValue también falla: Secrets Manager pide kms:Decrypt
+# a nombre de app-pagos, y nadie se lo concede (ni IAM ni la política de la llave).

@@ -1,0 +1,15 @@
+# titulo: A quién le hablo: sts get-caller-identity en cada emulador
+# Floci, http://127.0.0.1:4566, credenciales test/test
+$ aws sts get-caller-identity
+{
+    "UserId": "000000000000",
+    "Account": "000000000000",
+    "Arn": "arn:aws:iam::000000000000:root"
+}
+# AWS Emulator, https://127.0.0.1:9597, llaves que genera al arrancar
+$ aws sts get-caller-identity
+{
+    "UserId": "AIDAH5I7GEMO7ADXNFAZU",
+    "Account": "000000000000",
+    "Arn": "arn:aws:iam::000000000000:user/emulator"
+}

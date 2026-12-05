@@ -1,0 +1,9 @@
+# titulo: La SCP barandas-base se adjunta a la raíz de la organización
+$ aws organizations create-policy --name barandas-base --type SERVICE_CONTROL_POLICY --description 'No salir de la organizacion ni apagar CloudTrail' --content file://politicas/barandas-base.json --query Policy.PolicySummary.Id --output text
+p-j318dziy
+$ aws organizations attach-policy --policy-id p-j318dziy --target-id r-rhcj
+$ aws organizations list-policies-for-target --target-id r-rhcj --filter SERVICE_CONTROL_POLICY --query 'Policies[].Name' --output text
+FullAWSAccess	barandas-base
+$ aws organizations list-policies-for-target --target-id 788962035924 --filter SERVICE_CONTROL_POLICY --query 'Policies[].Name' --output text
+FullAWSAccess
+# app-prod hereda barandas-base desde la raíz; FullAWSAccess viene adjunta por defecto

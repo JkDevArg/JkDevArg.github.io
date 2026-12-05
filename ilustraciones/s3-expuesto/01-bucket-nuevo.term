@@ -1,0 +1,20 @@
+# titulo: Un bucket nuevo: Block Public Access activo y ACLs desactivadas
+$ aws s3api get-public-access-block --bucket exportes-app-ejemplo
+{
+    "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+    }
+}
+$ aws s3api get-bucket-ownership-controls --bucket exportes-app-ejemplo --query 'OwnershipControls.Rules[0]'
+{
+    "ObjectOwnership": "BucketOwnerEnforced"
+}
+$ aws s3api put-bucket-acl --bucket exportes-app-ejemplo --acl public-read
+
+aws: [ERROR]: An error occurred (AccessControlListNotSupported) when calling the PutBucketAcl operation (reached max retries: 0): The bucket does not allow ACLs
+$ curl -s -w '\n%{http_code}\n' http://127.0.0.1:4572/exportes-app-ejemplo/crm/clientes-2026.csv
+<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code><Message>Access Denied</Message><Resource>/exportes-app-ejemplo/crm/clientes-2026.csv</Resource><RequestId>8da33853-d9c9-4103-ae50-2bc2c333a34e</RequestId></Error>
+403

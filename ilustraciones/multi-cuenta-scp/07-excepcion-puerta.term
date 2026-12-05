@@ -1,0 +1,13 @@
+# titulo: La excepción por nombre de rol, si nadie la protege, es una puerta
+# barandas-base exceptúa a OrganizationAccountAccessRole. admin-app se hace confiar por ese rol:
+$ aws iam update-assume-role-policy --role-name OrganizationAccountAccessRole --policy-document file://tmp/confianza-admin-app.json
+$ aws sts assume-role --role-arn arn:aws:iam::788962035924:role/OrganizationAccountAccessRole --role-session-name atajo --query AssumedRoleUser.Arn --output text
+arn:aws:sts::788962035924:assumed-role/OrganizationAccountAccessRole/atajo
+$ aws cloudtrail stop-logging --name trail-app
+$ aws cloudtrail get-trail-status --name trail-app --query IsLogging
+false
+# corrección: barandas-base v2 también protege el rol exceptuado
+$ aws organizations update-policy --policy-id p-j318dziy --content file://politicas/barandas-base-v2.json --query Policy.PolicySummary.Name --output text
+barandas-base
+$ aws iam update-assume-role-policy --role-name OrganizationAccountAccessRole --policy-document file://tmp/confianza-admin-app.json
+aws: [ERROR]: An error occurred (AccessDenied) when calling the UpdateAssumeRolePolicy operation (reached max retries: 0): User is not authorized to perform: iam:UpdateAssumeRolePolicy

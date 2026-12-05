@@ -1,0 +1,7 @@
+# titulo: Dos cosas en las que Floci 2.6 no se comporta como AWS
+# 1) rol para GitHub sin condición de sub: AWS lo rechaza al crearlo, Floci lo acepta
+$ aws iam create-role --role-name gha-sin-sub --assume-role-policy-document file://politicas/confianza-sin-sub.json --query Role.Arn --output text
+arn:aws:iam::000000000000:role/gha-sin-sub
+# 2) condición sobre job_workflow_ref (AWS la documenta como clave de STS): Floci no la evalúa y niega
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-workflow --role-session-name GitHubActions --web-identity-token file://tokens/rama-main.jwt --query AssumedRoleUser.Arn --output text
+aws: [ERROR]: An error occurred (AccessDenied) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): Not authorized to perform sts:AssumeRoleWithWebIdentity on resource: arn:aws:iam::000000000000:role/gha-workflow

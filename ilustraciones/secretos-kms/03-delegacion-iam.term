@@ -1,0 +1,15 @@
+# titulo: "Enable IAM User Permissions": basta una política IAM amplia
+$ aws iam get-user-policy --user-name analista --policy-name kms-amplio --query PolicyDocument.Statement
+[
+    {
+        "Effect": "Allow",
+        "Action": [
+            "kms:Decrypt",
+            "kms:DescribeKey"
+        ],
+        "Resource": "*"
+    }
+]
+# analista no aparece en la política de la llave. Como analista:
+$ aws kms decrypt --ciphertext-blob fileb://cifrado.bin --query Plaintext --output text | base64 -di
+dato de prueba cifrado con la llave de pagos

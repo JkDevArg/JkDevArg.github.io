@@ -1,0 +1,22 @@
+# titulo: El token que GitHub entregaría al job del environment produccion
+# token firmado en el laboratorio con la forma de los de GitHub Actions
+$ node jwt.mjs ver tokens/environment-produccion.jwt
+{
+  "cabecera": {
+    "alg": "RS256",
+    "typ": "JWT",
+    "kid": "lab-github-1"
+  },
+  "claims": {
+    "sub": "repo:mi-org/mi-app:environment:produccion",
+    "aud": "sts.amazonaws.com",
+    "ref": "refs/heads/main",
+    "repository": "mi-org/mi-app",
+    "repository_owner": "mi-org",
+    "environment": "produccion",
+    "event_name": "push",
+    "job_workflow_ref": "mi-org/mi-app/.github/workflows/desplegar.yml@refs/heads/main",
+    "iss": "https://token.actions.githubusercontent.com",
+    "exp": "1796382911 (vigente)"
+  }
+}

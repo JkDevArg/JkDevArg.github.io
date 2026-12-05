@@ -1,0 +1,8 @@
+# titulo: BlockPublicPolicy no borra la política; RestrictPublicBuckets corta el acceso
+$ aws s3api put-public-access-block --bucket exportes-app-ejemplo --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=false
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4572/exportes-app-ejemplo/crm/clientes-2026.csv
+200
+$ aws s3api put-public-access-block --bucket exportes-app-ejemplo --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+$ curl -s -w '\n%{http_code}\n' http://127.0.0.1:4572/exportes-app-ejemplo/crm/clientes-2026.csv
+<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code><Message>Access Denied</Message><Resource>/exportes-app-ejemplo/crm/clientes-2026.csv</Resource><RequestId>d65ceb95-4615-469a-8276-2084fd77dce6</RequestId></Error>
+403

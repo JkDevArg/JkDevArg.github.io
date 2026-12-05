@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x700"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="648" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#f87171"/>
+    </marker>
+    <marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Antes de servir un objeto a un anónimo: las capas que evalúa S3</text>
+  <text x="32" y="72" class="sub">GET sin firma a un objeto. Basta que una capa diga que no para que la respuesta sea 403.</text>
+
+  <!-- Cliente -->
+  <rect x="32" y="118" width="176" height="170" rx="14" class="caja"/>
+  <text x="52" y="148" class="etq" fill="#7c8493">Petición</text>
+  <text x="52" y="178" class="t">Cliente anónimo</text>
+  <text x="52" y="206" class="m">GET /bucket/objeto</text>
+  <text x="52" y="232" class="tc">Sin credenciales</text>
+  <text x="52" y="254" class="tc">ni firma SigV4</text>
+
+  <!-- Capa 1 -->
+  <rect x="240" y="118" width="214" height="170" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="260" y="148" class="etq" fill="#22d3ee">Capa 1</text>
+  <text x="260" y="176" class="t">Block Public Access</text>
+  <text x="260" y="202" class="tc">Organización, cuenta y</text>
+  <text x="260" y="222" class="tc">bucket: manda lo más</text>
+  <text x="260" y="242" class="tc">restrictivo.</text>
+  <text x="260" y="268" class="m">RestrictPublicBuckets</text>
+
+  <!-- Capa 2 -->
+  <rect x="484" y="118" width="214" height="170" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="504" y="148" class="etq" fill="#22d3ee">Capa 2</text>
+  <text x="504" y="176" class="t">¿Hay un Deny explícito?</text>
+  <text x="504" y="202" class="tc">Política del bucket o RCP</text>
+  <text x="504" y="222" class="tc">de la organización. Un</text>
+  <text x="504" y="242" class="tc">Deny siempre gana.</text>
+  <text x="504" y="268" class="m">aws:SecureTransport</text>
+
+  <!-- Capa 3 -->
+  <rect x="728" y="118" width="214" height="170" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="748" y="148" class="etq" fill="#22d3ee">Capa 3</text>
+  <text x="748" y="176" class="t">¿Algo concede a "*"?</text>
+  <text x="748" y="202" class="tc">Allow con Principal "*" en</text>
+  <text x="748" y="222" class="tc">la política del bucket. Las</text>
+  <text x="748" y="242" class="tc">ACLs no cuentan con</text>
+  <text x="748" y="268" class="m">BucketOwnerEnforced</text>
+
+  <!-- Resultado -->
+  <rect x="972" y="118" width="148" height="170" rx="14" class="caja" stroke="#4ade80"/>
+  <text x="992" y="148" class="etq" fill="#4ade80">Resultado</text>
+  <text x="992" y="182" class="titulo" fill="#4ade80">200</text>
+  <text x="992" y="214" class="tc">El objeto se</text>
+  <text x="992" y="234" class="tc">entrega a quien</text>
+  <text x="992" y="254" class="tc">lo pida.</text>
+
+  <!-- Flechas principales -->
+  <path d="M208 203 L 236 203" class="flecha" marker-end="url(#pf)"/>
+  <path d="M454 203 L 480 203" class="flecha" marker-end="url(#pf)"/>
+  <path d="M698 203 L 724 203" class="flecha" marker-end="url(#pf)"/>
+  <path d="M942 203 L 968 203" class="flecha bien" marker-end="url(#pb)"/>
+
+  <!-- Salidas 403 -->
+  <path d="M347 288 L 347 326" class="flecha mal" marker-end="url(#pm)"/>
+  <rect x="247" y="330" width="200" height="34" rx="17" fill="#1f1416" stroke="#f87171"/>
+  <text x="347" y="352" class="m" text-anchor="middle" fill="#f87171">403 · política pública</text>
+
+  <path d="M591 288 L 591 326" class="flecha mal" marker-end="url(#pm)"/>
+  <rect x="491" y="330" width="200" height="34" rx="17" fill="#1f1416" stroke="#f87171"/>
+  <text x="591" y="352" class="m" text-anchor="middle" fill="#f87171">403 · el Deny gana</text>
+
+  <path d="M835 288 L 835 326" class="flecha mal" marker-end="url(#pm)"/>
+  <rect x="735" y="330" width="200" height="34" rx="17" fill="#1f1416" stroke="#f87171"/>
+  <text x="835" y="352" class="m" text-anchor="middle" fill="#f87171">403 · nadie concede</text>
+
+  <!-- Notas inferiores -->
+  <rect x="32" y="404" width="530" height="176" rx="14" class="caja"/>
+  <text x="54" y="434" class="etq" fill="#ff9900">Al escribir la configuración</text>
+  <text x="54" y="462" class="t">BPA también frena el cambio que expone</text>
+  <text x="54" y="490" class="tc">BlockPublicPolicy rechaza un PutBucketPolicy con política pública.</text>
+  <text x="54" y="512" class="tc">BlockPublicAcls rechaza ACLs públicas (si las ACLs están habilitadas).</text>
+  <text x="54" y="534" class="tc">Ninguno borra lo que ya está guardado: si alguien quita el bloqueo,</text>
+  <text x="54" y="556" class="tc">la política pública vuelve a funcionar al instante.</text>
+
+  <rect x="590" y="404" width="530" height="176" rx="14" class="caja"/>
+  <text x="612" y="434" class="etq" fill="#ff9900">URL prefirmada</text>
+  <text x="612" y="462" class="t">No es anónima: S3 la evalúa como al firmante</text>
+  <text x="612" y="490" class="tc">Valen los permisos de quien la firmó (IAM y política del bucket).</text>
+  <text x="612" y="512" class="tc">Vence con X-Amz-Expires (máximo 7 días con SigV4), cuando</text>
+  <text x="612" y="534" class="tc">expira la credencial temporal o cuando se revoca la llave o</text>
+  <text x="612" y="556" class="tc">el permiso del firmante. Quien tenga la URL, la usa.</text>
+
+  <text x="32" y="616" class="tc">Fuente: Guía del usuario de Amazon S3 (Block Public Access, Object Ownership, URLs prefirmadas) e IAM User Guide.</text>
+</svg>
+</div></body></html>

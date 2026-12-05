@@ -1,0 +1,14 @@
+# titulo: Security groups encadenados por referencia: ALB -> app -> BD
+# la BD acepta 5432 solo desde lo que lleve sg-app (igual sg-app desde sg-alb en 8080)
+$ aws ec2 authorize-security-group-ingress --group-id sg-d963efa39c454d209 --protocol tcp --port 5432 --source-group sg-405d40910d11d60d9 --query 'SecurityGroupRules[0].SecurityGroupRuleId' --output text
+sgr-4b30eebe161938a5d
+# entrada: grupo, id, puerto, origen
+$ aws ec2 describe-security-groups --group-ids sg-df58525c1e326ec90 sg-405d40910d11d60d9 sg-d963efa39c454d209 --query 'SecurityGroups[].[GroupName,GroupId,IpPermissions[0].FromPort,IpPermissions[0].UserIdGroupPairs[0].GroupId||IpPermissions[0].IpRanges[0].CidrIp]' --output text
+sg-alb	sg-df58525c1e326ec90	443	0.0.0.0/0
+sg-app	sg-405d40910d11d60d9	8080	sg-df58525c1e326ec90
+sg-bd	sg-d963efa39c454d209	5432	sg-405d40910d11d60d9
+# salida: el ALB solo hacia sg-app; la BD sin reglas de salida
+$ aws ec2 describe-security-groups --group-ids sg-df58525c1e326ec90 sg-405d40910d11d60d9 sg-d963efa39c454d209 --query "SecurityGroups[].[GroupName,IpPermissionsEgress[0].IpProtocol||'(ninguna)',IpPermissionsEgress[0].FromPort,IpPermissionsEgress[0].UserIdGroupPairs[0].GroupId||IpPermissionsEgress[0].IpRanges[0].CidrIp]" --output text
+sg-alb	tcp	8080	sg-405d40910d11d60d9
+sg-app	-1	None	0.0.0.0/0
+sg-bd	(ninguna)	None	None

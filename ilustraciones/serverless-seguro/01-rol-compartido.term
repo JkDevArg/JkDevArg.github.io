@@ -1,0 +1,13 @@
+# titulo: Antes: la función usa el rol que comparten todas las Lambdas
+$ aws iam get-role-policy --role-name rol-lambdas-compartido --policy-name todo-para-todas --query 'PolicyDocument.Statement[].[Effect,join(`, `,Action),Resource]' --output text
+Allow	dynamodb:*, s3:*, secretsmanager:*, logs:*	*
+$ aws lambda get-function-configuration --function-name fn-consultar-pedido --query Role --output text
+arn:aws:iam::000000000000:role/rol-lambdas-compartido
+# La función solo necesita leer un pedido, pero con este rol puede leer la tabla entera...
+$ aws lambda invoke --function-name fn-consultar-pedido --cli-binary-format raw-in-base64-out --payload '{"accion":"listar"}' salida.json --query StatusCode && cat salida.json && echo
+200
+{"accion": "listar", "como": "arn:aws:sts::000000000000:assumed-role/rol-lambdas-compartido/fn-consultar-pedido", "resultado": "3 items"}
+# ...y escribir en ella
+$ aws lambda invoke --function-name fn-consultar-pedido --cli-binary-format raw-in-base64-out --payload '{"accion":"escribir"}' salida.json --query StatusCode && cat salida.json && echo
+200
+{"accion": "escribir", "como": "arn:aws:sts::000000000000:assumed-role/rol-lambdas-compartido/fn-consultar-pedido", "resultado": "escrito"}

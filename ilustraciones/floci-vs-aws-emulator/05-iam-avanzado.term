@@ -1,0 +1,13 @@
+# titulo: Condiciones y Deny explícito en AWS Emulator
+# politica: Allow s3:GetObject solo si aws:SourceIp esta en 203.0.113.0/24
+$ aws s3api get-object --bucket lab-publico --key hola.txt ip.txt --query ContentLength
+aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation (reached max retries: 0): User: arn:aws:iam::000000000000:user/cap-ip is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::lab-publico/hola.txt" because no identity-based policy allows the s3:GetObject action
+# politica: Deny * si aws:MultiFactorAuthPresent es false (llave sin MFA)
+$ aws s3api get-object --bucket lab-publico --key hola.txt mfa.txt --query ContentLength
+aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation (reached max retries: 0): User: arn:aws:iam::000000000000:user/cap-mfa is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::lab-publico/hola.txt" with an explicit deny in an identity-based policy
+# politica: Allow s3:* y Deny s3:GetObject sobre lab-secreto/*
+$ aws s3api get-object --bucket lab-secreto --key secreto.txt d.txt --query ContentLength
+aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation (reached max retries: 0): User: arn:aws:iam::000000000000:user/cap-deny is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::lab-secreto/secreto.txt" with an explicit deny in an identity-based policy
+# Floci por defecto, la primera de las tres lecturas
+$ aws s3api get-object --bucket lab-publico --key hola.txt ip.txt --query ContentLength
+29

@@ -1,0 +1,10 @@
+# titulo: Sin SCPs: el administrador de app-prod apaga CloudTrail
+# equipo de la aplicación, con AdministratorAccess en app-prod (región sa-east-1)
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:sts::788962035924:assumed-role/admin-app/equipo-app
+$ aws cloudtrail get-trail-status --name trail-app --query IsLogging
+true
+$ aws cloudtrail stop-logging --name trail-app
+$ aws cloudtrail get-trail-status --name trail-app --query IsLogging
+false
+# nada lo impide: su política IAM lo permite y no hay ninguna baranda encima

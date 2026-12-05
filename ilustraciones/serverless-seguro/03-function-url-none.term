@@ -1,0 +1,11 @@
+# titulo: Function URL con AuthType NONE: cualquiera en internet la llama
+$ aws lambda create-function-url-config --function-name fn-consultar-pedido --auth-type NONE --query '[FunctionUrl,AuthType]' --output text
+http://eb14348584263c9aa5a8637c67dea01d.lambda-url.us-east-1.localhost:4566/	NONE
+# En AWS real además hacen falta estas dos sentencias en la política de la función
+$ aws lambda add-permission --function-name fn-consultar-pedido --statement-id url-publica --action lambda:InvokeFunctionUrl --principal '*' --function-url-auth-type NONE --query Statement --output text
+{"Sid":"url-publica","Effect":"Allow","Principal":"*","Action":"lambda:InvokeFunctionUrl","Resource":"arn:aws:lambda:us-east-1:000000000000:function:fn-consultar-pedido","Condition":{"StringEquals":{"lambda:FunctionUrlAuthType":"NONE"}}}
+$ aws lambda add-permission --function-name fn-consultar-pedido --statement-id url-publica-invoke --action lambda:InvokeFunction --principal '*' --invoked-via-function-url --query Statement --output text
+{"Sid":"url-publica-invoke","Effect":"Allow","Principal":"*","Action":"lambda:InvokeFunction","Resource":"arn:aws:lambda:us-east-1:000000000000:function:fn-consultar-pedido","Condition":{"Bool":{"lambda:InvokedViaFunctionUrl":"true"}}}
+# Sin firma, sin token, sin nada:
+$ curl -s 'http://eb14348584263c9aa5a8637c67dea01d.lambda-url.us-east-1.localhost:4575/?id=2' -w '  -> HTTP %{http_code}\n'
+{"accion": "leer", "como": "arn:aws:sts::000000000000:assumed-role/rol-fn-consultar-pedido/fn-consultar-pedido", "resultado": {"id": {"S": "2"}, "cliente": {"S": "cliente-ficticio-02"}, "total": {"N": "220"}}}  -> HTTP 200

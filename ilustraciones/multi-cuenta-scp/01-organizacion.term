@@ -1,0 +1,21 @@
+# titulo: Organización con tres OUs y cuatro cuentas miembro
+$ aws organizations create-organization --feature-set ALL --query 'Organization.[Id,MasterAccountId]' --output text
+o-fxi58cpsjf	000000000000
+$ aws organizations enable-policy-type --root-id r-rhcj --policy-type SERVICE_CONTROL_POLICY --query 'Root.PolicyTypes[].[Type,Status]' --output text
+SERVICE_CONTROL_POLICY	ENABLED
+$ aws organizations create-organizational-unit --parent-id r-rhcj --name Seguridad --query OrganizationalUnit.Id --output text
+ou-rhcj-pxy9e1l9
+$ aws organizations create-organizational-unit --parent-id r-rhcj --name Produccion --query OrganizationalUnit.Id --output text
+ou-rhcj-61wmt1gh
+$ aws organizations create-organizational-unit --parent-id r-rhcj --name Sandbox --query OrganizationalUnit.Id --output text
+ou-rhcj-ijybb5t4
+$ aws organizations create-account --email app-prod@example.com --account-name app-prod --query 'CreateAccountStatus.[AccountName,State,AccountId]' --output text
+app-prod	SUCCEEDED	788962035924
+# (igual con seguridad-herramientas, archivo-registros y sandbox-dev; luego move-account a su OU)
+$ aws organizations list-accounts-for-parent --parent-id ou-rhcj-pxy9e1l9 --query 'Accounts[].[Name,Id]' --output text
+seguridad-herramientas	547921961038
+archivo-registros	936183511077
+$ aws organizations list-accounts-for-parent --parent-id ou-rhcj-61wmt1gh --query 'Accounts[].[Name,Id]' --output text
+app-prod	788962035924
+$ aws organizations list-accounts-for-parent --parent-id ou-rhcj-ijybb5t4 --query 'Accounts[].[Name,Id]' --output text
+sandbox-dev	532357969786

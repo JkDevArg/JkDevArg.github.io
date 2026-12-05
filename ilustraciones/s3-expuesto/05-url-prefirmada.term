@@ -1,0 +1,24 @@
+# titulo: URL prefirmada por app-reportes: 10 segundos de vida
+$ URL=$(aws s3 presign s3://exportes-app-ejemplo/crm/clientes-2026.csv --expires-in 10)
+$ echo "$URL" | tr '?&' '\n\n' | cut -c1-90
+http://127.0.0.1:4572/exportes-app-ejemplo/crm/clientes-2026.csv
+X-Amz-Algorithm=AWS4-HMAC-SHA256
+X-Amz-Credential=AKIA9BAA0F3PBFKKU74K%2F20261204%2Fus-east-1%2Fs3%2Faws4_request
+X-Amz-Date=20261204T105046Z
+X-Amz-Expires=10
+X-Amz-SignedHeaders=host
+X-Amz-Signature=22893ebe7eefb987102aa56c465895dfbcfaeab9a88fd08a68cce40f709bcb4b
+$ curl -s -w '%{http_code}\n' "$URL"
+id,nombre,correo,plan
+1001,Cliente Ficticio Uno,uno@example.com,premium
+1002,Cliente Ficticio Dos,dos@example.com,basico
+200
+$ sleep 12
+$ curl -s -w '\n%{http_code}\n' "$URL"
+<?xml version="1.0" encoding="UTF-8"?><Error><Code>AccessDenied</Code><Message>Request has expired.</Message></Error>
+403
+# Una URL de 1 hora deja de servir si al firmante le quitan el permiso:
+$ URL=$(aws s3 presign s3://exportes-app-ejemplo/crm/clientes-2026.csv --expires-in 3600)
+$ aws iam delete-user-policy --user-name app-reportes --policy-name leer-crm
+$ curl -s -o /dev/null -w '%{http_code}\n' "$URL"
+403

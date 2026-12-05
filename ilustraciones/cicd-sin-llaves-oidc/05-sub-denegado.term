@@ -1,0 +1,7 @@
+# titulo: Mismo repositorio, otro contexto: el sub no coincide y STS niega
+# sub = repo:mi-org/mi-app:ref:refs/heads/main  (job sin environment)
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/rama-main.jwt --query AssumedRoleUser.Arn --output text
+aws: [ERROR]: An error occurred (AccessDenied) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): Not authorized to perform sts:AssumeRoleWithWebIdentity on resource: arn:aws:iam::000000000000:role/gha-desplegar-prod
+# sub = repo:mi-org/mi-app:pull_request
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/pull-request.jwt --query AssumedRoleUser.Arn --output text
+aws: [ERROR]: An error occurred (AccessDenied) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): Not authorized to perform sts:AssumeRoleWithWebIdentity on resource: arn:aws:iam::000000000000:role/gha-desplegar-prod

@@ -1,0 +1,11 @@
+# titulo: dev-limitado solo puede leer lab-publico... en teoría
+# Floci por defecto
+$ aws s3api get-object --bucket lab-secreto --key secreto.txt secreto.txt --query ContentLength
+45
+$ aws iam attach-user-policy --user-name cap-dev --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+# sin salida y sin error: AdministratorAccess quedó adjunta
+# AWS Emulator
+$ aws s3api get-object --bucket lab-secreto --key secreto.txt secreto.txt --query ContentLength
+aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation (reached max retries: 0): User: arn:aws:iam::000000000000:user/cap-dev is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::lab-secreto/secreto.txt" because no identity-based policy allows the s3:GetObject action
+$ aws iam attach-user-policy --user-name cap-dev --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+aws: [ERROR]: An error occurred (AccessDenied) when calling the AttachUserPolicy operation (reached max retries: 0): User: arn:aws:iam::000000000000:user/cap-dev is not authorized to perform: iam:AttachUserPolicy on resource: user cap-dev because no identity-based policy allows the iam:AttachUserPolicy action. Go to https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/ck3b2wjxhv8guirkppp3unidq for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: ck3b2wjxhv8guirkppp3unidq

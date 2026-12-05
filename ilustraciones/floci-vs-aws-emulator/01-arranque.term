@@ -1,0 +1,9 @@
+# titulo: Arranque limpio de cada emulador: segundos, memoria en reposo e imagen
+$ column -t -s $'\t' resultados/arranque.tsv
+emulador      segundos_hasta_listo  memoria_en_reposo  imagen              tamano_imagen
+floci         16.6                  41.02MiB           floci/floci:latest  459 MB
+floci-iam     4.9                   38.35MiB           floci/floci:latest  459 MB
+aws-emulator  16.7                  212.9MiB           lab-aws-emulator    2368 MB
+$ docker image ls --format "{{.Repository}}:{{.Tag}}  {{.Size}}" | grep -E "floci/floci:latest|lab-aws-emulator"
+lab-aws-emulator:latest  2.37GB
+floci/floci:latest  460MB

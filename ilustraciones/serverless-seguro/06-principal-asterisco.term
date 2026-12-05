@@ -1,0 +1,13 @@
+# titulo: Una sentencia con Principal "*" abre la función a otras cuentas
+# Usuario de OTRA cuenta (111122223333) con lambda:InvokeFunction en su propia política
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::111122223333:user/externo
+$ aws lambda invoke --function-name arn:aws:lambda:us-east-1:000000000000:function:fn-consultar-pedido --cli-binary-format raw-in-base64-out --payload '{"accion":"leer","id":"3"}' salida.json --query StatusCode && cat salida.json && echo
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the Invoke operation (reached max retries: 0): User is not authorized to perform: lambda:InvokeFunction
+# La función agrega una sentencia con --principal '*' y sin condiciones
+$ aws lambda add-permission --function-name fn-consultar-pedido --statement-id cualquiera --action lambda:InvokeFunction --principal '*' --query Statement --output text
+{"Sid":"cualquiera","Effect":"Allow","Principal":"*","Action":"lambda:InvokeFunction","Resource":"arn:aws:lambda:us-east-1:000000000000:function:fn-consultar-pedido"}
+$ aws lambda invoke --function-name arn:aws:lambda:us-east-1:000000000000:function:fn-consultar-pedido --cli-binary-format raw-in-base64-out --payload '{"accion":"leer","id":"3"}' salida.json --query StatusCode && cat salida.json && echo
+200
+{"accion": "leer", "como": "arn:aws:sts::000000000000:assumed-role/rol-fn-consultar-pedido/fn-consultar-pedido", "resultado": {"id": {"S": "3"}, "cliente": {"S": "cliente-ficticio-03"}, "total": {"N": "320"}}}

@@ -1,0 +1,10 @@
+# titulo: Errores típicos: comodín en sub y rol sin condición de aud
+# 1) rol con sub StringLike repo:mi-org/*  y un PR de OTRO repositorio de la organización
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-comodin-org --role-session-name GitHubActions --web-identity-token file://tokens/otro-repo-pull-request.jwt --query '[AssumedRoleUser.Arn,SubjectFromWebIdentityToken]' --output text
+arn:aws:sts::000000000000:assumed-role/gha-comodin-org/GitHubActions	repo:mi-org/repo-de-pruebas:pull_request
+# 2) alguien agrega otra audiencia al proveedor; token emitido para https://github.com/mi-org
+$ aws iam add-client-id-to-open-id-connect-provider --open-id-connect-provider-arn arn:aws:iam::000000000000:oidc-provider/token.actions.githubusercontent.com --client-id https://github.com/mi-org
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-sin-aud --role-session-name GitHubActions --web-identity-token file://tokens/audiencia-org.jwt --query '[AssumedRoleUser.Arn,Audience]' --output text
+arn:aws:sts::000000000000:assumed-role/gha-sin-aud/GitHubActions	https://github.com/mi-org
+$ aws sts assume-role-with-web-identity --role-arn arn:aws:iam::000000000000:role/gha-desplegar-prod --role-session-name GitHubActions --web-identity-token file://tokens/audiencia-org.jwt --query '[AssumedRoleUser.Arn,Audience]' --output text
+aws: [ERROR]: An error occurred (AccessDenied) when calling the AssumeRoleWithWebIdentity operation (reached max retries: 0): Not authorized to perform sts:AssumeRoleWithWebIdentity on resource: arn:aws:iam::000000000000:role/gha-desplegar-prod

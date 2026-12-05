@@ -1,0 +1,12 @@
+# titulo: Deny si no es HTTPS, contra el endpoint http:// de Floci
+$ aws s3api put-bucket-policy --bucket exportes-app-ejemplo --policy file://politica-solo-https.json
+$ echo $AWS_ENDPOINT_URL
+http://127.0.0.1:4572
+# Como app-reportes (s3:GetObject sobre crm/*), por http:
+$ aws s3api get-object --bucket exportes-app-ejemplo --key crm/clientes-2026.csv copia.csv --query ContentLength
+121
+# En AWS real esa petición por http se deniega. Diagnóstico: Deny si la clave no existe
+$ aws s3api put-bucket-policy --bucket exportes-app-ejemplo --policy file://diagnostico-clave-ausente.json
+$ aws s3api get-object --bucket exportes-app-ejemplo --key crm/clientes-2026.csv copia.csv --query ContentLength
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation (reached max retries: 0): User: arn:aws:iam::000000000000:user/app-reportes is not authorized to perform: s3:GetObject on resource: "arn:aws:s3:::exportes-app-ejemplo/crm/clientes-2026.csv" with an explicit deny in a resource-based policy
