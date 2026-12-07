@@ -1,0 +1,8 @@
+# titulo: Dentro de un ZIP se ve; dentro de un ZIP cifrado, no
+$ clamscan eicar.zip
+eicar.zip: Eicar-Test-Signature FOUND
+$ clamscan eicar-cifrado.zip
+eicar-cifrado.zip: OK
+$ clamscan --alert-encrypted eicar-cifrado.zip
+eicar-cifrado.zip: Heuristics.Encrypted.Zip FOUND
+# Sin la clave, el antivirus no lee el contenido: solo alerta de que el ZIP viene cifrado.

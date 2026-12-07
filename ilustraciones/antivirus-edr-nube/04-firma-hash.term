@@ -1,0 +1,6 @@
+# titulo: Una firma por hash: exacta, y por eso fragil
+# firma = <md5-de-factura.txt>:49:Ejemplo.Factura.Interna   (una linea en firmas.hdb)
+$ clamscan -d firmas.hdb factura.txt factura-modificada.txt
+factura.txt: Ejemplo.Factura.Interna.UNOFFICIAL FOUND
+factura-modificada.txt: OK
+# factura-modificada.txt es el mismo archivo con UN byte extra: la firma por hash ya no coincide.

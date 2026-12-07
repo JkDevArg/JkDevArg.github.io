@@ -1,0 +1,10 @@
+# titulo: La base de firmas: millones de patrones conocidos
+$ clamscan --version
+ClamAV 1.5.5/28203/Sun Dec  6 06:28:47 2026
+$ sigtool --info /var/lib/clamav/main.cvd | grep -iE 'version|signatures'
+Version: 63
+Signatures: 3287027
+$ sigtool --info /var/lib/clamav/daily.cld | grep -iE 'version|signatures'
+Version: 28203
+Signatures: 355834
+# main = base semanal; daily = actualizacion diaria. En total, 3.6 millones de firmas.

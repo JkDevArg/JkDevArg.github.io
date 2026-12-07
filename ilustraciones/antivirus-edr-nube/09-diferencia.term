@@ -1,0 +1,10 @@
+# titulo: Lo que Floci 2.6 no evalua: s3:ExistingObjectTag
+# factura.pdf esta etiquetada como limpia:
+$ aws s3api get-object-tagging --bucket cargas-app-ejemplo --key factura.pdf --query TagSet[0]
+{
+    "Key": "GuardDutyMalwareScanStatus",
+    "Value": "NO_THREATS_FOUND"
+}
+# En AWS esta lectura devolveria el objeto; Floci no mira la etiqueta y sigue negando:
+$ aws s3api get-object --bucket cargas-app-ejemplo --key factura.pdf salida --query ContentLength
+An error occurred (AccessDenied) when calling the GetObject operation: Access Denied

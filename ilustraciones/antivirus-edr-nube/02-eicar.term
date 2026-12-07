@@ -1,0 +1,10 @@
+# titulo: EICAR: el archivo de prueba inofensivo que todo antivirus reconoce
+# La cadena estandar de EICAR (eicar.org), guardada en eicar.com DENTRO del contenedor.
+$ clamscan eicar.com
+eicar.com: Eicar-Test-Signature FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628216
+Infected files: 1
+Data scanned: 68 B
+Time: 8.134 sec (0 m 8 s)

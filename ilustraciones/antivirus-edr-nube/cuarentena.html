@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x700"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="648" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#4ade80"/>
+    </marker>
+    <marker id="pm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Cuarentena por etiquetas: nadie lee lo que no se escaneó limpio</text>
+  <text x="32" y="72" class="sub">GuardDuty Malware Protection for S3 etiqueta cada objeto; la política del bucket decide quién lo lee.</text>
+
+  <!-- Subida -->
+  <rect x="32" y="110" width="168" height="120" rx="14" class="caja"/>
+  <text x="52" y="140" class="etq" fill="#7c8493">1 · subida</text>
+  <text x="52" y="170" class="t">La app sube</text>
+  <text x="52" y="192" class="t">un archivo</text>
+  <text x="52" y="216" class="m">PutObject</text>
+
+  <!-- Escaner -->
+  <rect x="240" y="110" width="200" height="120" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="260" y="140" class="etq" fill="#ff9900">2 · escaneo</text>
+  <text x="260" y="170" class="t">GuardDuty</text>
+  <text x="260" y="192" class="tc">escanea el objeto y</text>
+  <text x="260" y="212" class="tc">escribe el resultado.</text>
+
+  <!-- Etiqueta -->
+  <rect x="480" y="110" width="220" height="120" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="500" y="140" class="etq" fill="#ff9900">3 · etiqueta</text>
+  <text x="500" y="166" class="m">GuardDutyMalwareScanStatus</text>
+  <text x="500" y="192" class="tc">NO_THREATS_FOUND /</text>
+  <text x="500" y="212" class="tc">THREATS_FOUND / (sin etiqueta)</text>
+
+  <path d="M200 170 L 238 170" class="flecha" marker-end="url(#pf)"/>
+  <path d="M440 170 L 478 170" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- Gate: tres objetos -->
+  <rect x="32" y="270" width="668" height="300" rx="14" class="zona"/>
+  <text x="52" y="300" class="etq" fill="#22d3ee">4 · la política del bucket es la compuerta</text>
+
+  <!-- objeto limpio -->
+  <rect x="56" y="320" width="300" height="70" rx="10" class="caja" stroke="#4ade80"/>
+  <text x="74" y="348" class="t">factura.pdf</text>
+  <text x="74" y="372" class="m" fill="#4ade80">NO_THREATS_FOUND</text>
+  <path d="M356 355 L 430 355" class="flecha" marker-end="url(#pb)"/>
+  <text x="366" y="345" class="tc">lee</text>
+
+  <!-- objeto amenaza -->
+  <rect x="56" y="404" width="300" height="70" rx="10" class="caja" stroke="#f87171"/>
+  <text x="74" y="432" class="t">adjunto-raro.exe</text>
+  <text x="74" y="456" class="m" fill="#f87171">THREATS_FOUND</text>
+  <path d="M356 439 L 430 439" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="366" y="429" class="tc">403</text>
+
+  <!-- objeto sin escanear -->
+  <rect x="56" y="488" width="300" height="70" rx="10" class="caja"/>
+  <text x="74" y="516" class="t">sin-escanear.bin</text>
+  <text x="74" y="540" class="m" fill="#8b93a3">(sin etiqueta de estado)</text>
+  <path d="M356 523 L 430 523" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="366" y="513" class="tc">403</text>
+
+  <!-- App -->
+  <rect x="440" y="404" width="236" height="86" rx="12" class="caja" stroke="#22d3ee"/>
+  <text x="460" y="432" class="etq" fill="#22d3ee">La aplicación</text>
+  <text x="460" y="458" class="tc">Tiene s3:GetObject, pero solo</text>
+  <text x="460" y="478" class="tc">pasa la compuerta lo limpio.</text>
+
+  <!-- Regla -->
+  <rect x="732" y="270" width="394" height="300" rx="14" class="caja"/>
+  <text x="754" y="300" class="etq" fill="#22d3ee">La política, en dos reglas</text>
+  <text x="754" y="332" class="t">Leer: solo si está limpio</text>
+  <text x="754" y="356" class="m">Deny s3:GetObject</text>
+  <text x="754" y="378" class="tc">cuando ExistingObjectTag</text>
+  <text x="754" y="398" class="tc">GuardDutyMalwareScanStatus</text>
+  <text x="754" y="418" class="tc">no es NO_THREATS_FOUND.</text>
+  <text x="754" y="456" class="t">Etiquetar: solo el escáner</text>
+  <text x="754" y="480" class="m">Deny s3:PutObjectTagging</text>
+  <text x="754" y="502" class="tc">de esa clave, salvo el rol de</text>
+  <text x="754" y="522" class="tc">GuardDuty. Así la app no puede</text>
+  <text x="754" y="542" class="tc">marcarse a sí misma como limpia.</text>
+
+  <text x="32" y="602" class="tc">Por defecto todo queda en cuarentena: un objeto recién subido no tiene la etiqueta, así que no se puede leer</text>
+  <text x="32" y="626" class="tc">hasta que el escáner lo marca. Un resultado NO_THREATS_FOUND envejece: una firma nueva puede cambiarlo, y la etiqueta no se actualiza sola.</text>
+</svg>
+</div></body></html>

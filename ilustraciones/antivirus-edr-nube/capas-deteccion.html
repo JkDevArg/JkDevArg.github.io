@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x720"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="690" viewBox="0 0 1152 690" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Cómo decide un antivirus, y qué agrega un EDR</text>
+  <text x="32" y="72" class="sub">Un archivo pasa por capas. Cada una atrapa más que la anterior, pero cuesta más y hace más ruido.</text>
+
+  <!-- Archivo -->
+  <rect x="32" y="110" width="150" height="128" rx="14" class="caja"/>
+  <text x="52" y="140" class="etq" fill="#7c8493">Entra</text>
+  <text x="52" y="170" class="t">Un archivo</text>
+  <text x="52" y="196" class="tc">o un proceso</text>
+  <text x="52" y="216" class="tc">por ejecutarse</text>
+
+  <!-- Capa 1 Firma -->
+  <rect x="206" y="110" width="212" height="300" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="226" y="140" class="etq" fill="#22d3ee">Capa 1 · firma</text>
+  <text x="226" y="168" class="t">Hash y patrones</text>
+  <text x="226" y="194" class="tc">Compara contra millones</text>
+  <text x="226" y="214" class="tc">de firmas conocidas.</text>
+  <text x="226" y="248" class="m" fill="#4ade80">Atrapa</text>
+  <text x="226" y="270" class="tc">Malware ya visto,</text>
+  <text x="226" y="290" class="tc">exacto.</text>
+  <text x="226" y="326" class="m" fill="#f87171">Evade</text>
+  <text x="226" y="348" class="tc">Cambiar un byte,</text>
+  <text x="226" y="368" class="tc">empaquetar o cifrar</text>
+  <text x="226" y="388" class="tc">rompe el hash.</text>
+
+  <!-- Capa 2 Heuristica -->
+  <rect x="442" y="110" width="212" height="300" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="462" y="140" class="etq" fill="#22d3ee">Capa 2 · estática</text>
+  <text x="462" y="168" class="t">Heurística</text>
+  <text x="462" y="194" class="tc">Reglas sobre strings,</text>
+  <text x="462" y="214" class="tc">estructura y entropía</text>
+  <text x="462" y="234" class="tc">(p. ej. reglas YARA).</text>
+  <text x="462" y="268" class="m" fill="#4ade80">Atrapa</text>
+  <text x="462" y="290" class="tc">Variantes nuevas que</text>
+  <text x="462" y="310" class="tc">comparten patrones.</text>
+  <text x="462" y="346" class="m" fill="#f87171">Evade</text>
+  <text x="462" y="368" class="tc">Ofuscación fuerte;</text>
+  <text x="462" y="388" class="tc">genera falsos positivos.</text>
+
+  <!-- Capa 3 Emulacion -->
+  <rect x="678" y="110" width="212" height="300" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="698" y="140" class="etq" fill="#22d3ee">Capa 3 · dinámica</text>
+  <text x="698" y="168" class="t">Desempaca y emula</text>
+  <text x="698" y="194" class="tc">Descomprime y ejecuta</text>
+  <text x="698" y="214" class="tc">en un entorno aislado</text>
+  <text x="698" y="234" class="tc">(sandbox) para ver qué hace.</text>
+  <text x="698" y="268" class="m" fill="#4ade80">Atrapa</text>
+  <text x="698" y="290" class="tc">Carga oculta que solo</text>
+  <text x="698" y="310" class="tc">aparece al correr.</text>
+  <text x="698" y="346" class="m" fill="#f87171">Evade</text>
+  <text x="698" y="368" class="tc">Detectar la sandbox</text>
+  <text x="698" y="388" class="tc">o esperar antes de actuar.</text>
+
+  <!-- Capa 4 EDR -->
+  <rect x="914" y="110" width="212" height="300" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="934" y="140" class="etq" fill="#ff9900">Capa 4 · EDR</text>
+  <text x="934" y="168" class="t">Comportamiento</text>
+  <text x="934" y="194" class="tc">Observa el proceso real:</text>
+  <text x="934" y="214" class="tc">llamadas al sistema, red,</text>
+  <text x="934" y="234" class="tc">inyección, persistencia.</text>
+  <text x="934" y="268" class="m" fill="#4ade80">Atrapa</text>
+  <text x="934" y="290" class="tc">Lo que no tiene firma,</text>
+  <text x="934" y="310" class="tc">por lo que hace.</text>
+  <text x="934" y="346" class="m" fill="#f87171">Evade</text>
+  <text x="934" y="368" class="tc">Usar binarios legítimos</text>
+  <text x="934" y="388" class="tc">(LOLBins), ir despacio.</text>
+
+  <path d="M182 174 L 204 174" class="flecha" marker-end="url(#pf)"/>
+  <path d="M418 258 L 440 258" class="flecha" marker-end="url(#pf)"/>
+  <path d="M654 258 L 676 258" class="flecha" marker-end="url(#pf)"/>
+  <path d="M890 258 L 912 258" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- Notas inferiores -->
+  <rect x="32" y="440" width="540" height="150" rx="14" class="caja"/>
+  <text x="54" y="470" class="etq" fill="#22d3ee">Antivirus (AV)</text>
+  <text x="54" y="498" class="t">Decide sobre el archivo: ¿lo dejo o lo bloqueo?</text>
+  <text x="54" y="524" class="tc">Rápido y barato, pero bueno sobre todo con lo ya conocido.</text>
+  <text x="54" y="546" class="tc">Las firmas caducan: hay que actualizarlas a diario.</text>
+  <text x="54" y="568" class="tc">Una ofuscación simple basta para esquivar la Capa 1.</text>
+
+  <rect x="586" y="440" width="540" height="150" rx="14" class="caja"/>
+  <text x="608" y="470" class="etq" fill="#ff9900">EDR / XDR</text>
+  <text x="608" y="498" class="t">Decide sobre la conducta: ¿esto se comporta como un ataque?</text>
+  <text x="608" y="524" class="tc">Telemetría del endpoint, correlación y respuesta: aislar el host,</text>
+  <text x="608" y="546" class="tc">matar el proceso, revertir cambios. Ve lo nuevo y lo sin archivo,</text>
+  <text x="608" y="568" class="tc">a cambio de más ruido y de analistas que lo revisen.</text>
+
+  <text x="32" y="636" class="tc">La defensa no es una capa, son todas: firmas para el ruido conocido, comportamiento para lo que no tiene firma.</text>
+  <text x="32" y="662" class="tc">Ningún producto las cubre todas por igual; por eso se evalúan, no se asumen.</text>
+</svg>
+</div></body></html>

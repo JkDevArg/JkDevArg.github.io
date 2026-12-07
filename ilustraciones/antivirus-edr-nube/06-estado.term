@@ -1,0 +1,10 @@
+# titulo: Tres cargas en el bucket, cada una con su estado de escaneo
+$ aws s3api list-objects-v2 --bucket cargas-app-ejemplo --query 'Contents[].Key' --output text
+adjunto-raro.exe	factura.pdf	sin-escanear.bin
+# El escaner anota el resultado en una etiqueta por objeto:
+$ aws s3api get-object-tagging --bucket cargas-app-ejemplo --key factura.pdf --query TagSet[0].Value --output text
+NO_THREATS_FOUND
+$ aws s3api get-object-tagging --bucket cargas-app-ejemplo --key adjunto-raro.exe --query TagSet[0].Value --output text
+THREATS_FOUND
+$ aws s3api get-object-tagging --bucket cargas-app-ejemplo --key sin-escanear.bin --query TagSet[0].Value --output text
+None

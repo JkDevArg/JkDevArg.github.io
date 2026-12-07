@@ -1,0 +1,5 @@
+# titulo: La app no puede marcarse a si misma como limpia
+$ aws s3api put-object-tagging --bucket cargas-app-ejemplo --key sin-escanear.bin \
+      --tagging 'TagSet=[{Key=GuardDutyMalwareScanStatus,Value=NO_THREATS_FOUND}]'
+An error occurred (AccessDenied): s3:PutObjectTagging ... with an explicit deny in a resource-based policy
+# La segunda sentencia de la politica reserva la etiqueta de estado al rol del escaner.

@@ -1,0 +1,6 @@
+# titulo: Una regla YARA: detecta por patron, no por hash exacto
+$ clamscan -d regla.yar muestra-a.ps1 muestra-b.ps1 script-limpio.ps1
+muestra-a.ps1: YARA.Descargador_PowerShell_Sospechoso.UNOFFICIAL FOUND
+muestra-b.ps1: YARA.Descargador_PowerShell_Sospechoso.UNOFFICIAL FOUND
+script-limpio.ps1: OK
+# Dos descargadores escritos distinto caen con la misma regla; el script legitimo no.

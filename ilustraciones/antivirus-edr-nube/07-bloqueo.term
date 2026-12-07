@@ -1,0 +1,9 @@
+# titulo: La app solo lee lo que el escaner marco limpio
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::000000000000:user/app-lectora
+# adjunto-raro.exe quedo como THREATS_FOUND:
+$ aws s3api get-object --bucket cargas-app-ejemplo --key adjunto-raro.exe salida --query ContentLength
+An error occurred (AccessDenied): s3:GetObject ... with an explicit deny in a resource-based policy
+# sin-escanear.bin no tiene etiqueta de estado:
+$ aws s3api get-object --bucket cargas-app-ejemplo --key sin-escanear.bin salida --query ContentLength
+An error occurred (AccessDenied): s3:GetObject ... with an explicit deny in a resource-based policy
