@@ -1,0 +1,5 @@
+# titulo: Un contenedor privado rechaza el acceso anónimo
+$ curl http://127.0.0.1:10010/devstoreaccount1/informes/q4.txt    # sin firma, sin credenciales
+<Code>AuthorizationFailure
+<Message>Server failed to authenticate the request. Make sure the value of the Authorization header is formed correctly including the signature.
+[http 403]

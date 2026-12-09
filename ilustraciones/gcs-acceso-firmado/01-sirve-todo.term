@@ -1,0 +1,7 @@
+# titulo: fake-gcs sirve cualquier objeto sin credenciales (no aplica acceso)
+$ curl http://127.0.0.1:4585/storage/v1/b/entregables-lab/o/reporte.txt?alt=media    # API JSON, sin credenciales
+reporte - uso interno
+
+$ curl http://127.0.0.1:4585/entregables-lab/reporte.txt    # endpoint estilo XML, sin credenciales
+reporte - uso interno
+# En GCS real, estos GET darían 403 salvo que el bucket conceda acceso a allUsers.

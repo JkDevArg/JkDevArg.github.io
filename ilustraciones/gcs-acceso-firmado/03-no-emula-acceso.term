@@ -1,0 +1,8 @@
+# titulo: Los controles de acceso (UBLA, IAM) no los emula fake-gcs
+$ bucket.iam_configuration.uniform_bucket_level_access_enabled = True
+$ bucket.patch()
+$ get_bucket().iam_configuration.uniform_bucket_level_access_enabled
+  False   # el emulador acepta la llamada pero no la aplica
+
+$ bucket.get_iam_policy()   # conceder/leer IAM del bucket
+  404 GET http://127.0.0.1:4585/storage/v1/b/entregables-lab/iam?optionsRequestedPolicyVersion=3&prettyPrint=false: Not Found   # fake-gcs no implementa la API de IAM

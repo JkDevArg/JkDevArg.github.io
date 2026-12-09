@@ -1,0 +1,8 @@
+# titulo: La connection string lleva el account key: control total
+$ svc = BlobServiceClient.from_connection_string(CONN)   # CONN lleva el AccountKey
+$ [c.name for c in svc.list_containers()]
+  ['informes']
+$ svc.get_blob_client('informes','q4.txt').download_blob().readall()
+  b'informe Q4 - uso interno\n'
+$ svc.get_container_client('informes').delete_container()   # tambien puede borrarlo todo
+  (contenedor eliminado)

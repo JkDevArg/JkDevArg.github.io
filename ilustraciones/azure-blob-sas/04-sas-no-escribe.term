@@ -1,0 +1,6 @@
+# titulo: Un SAS de solo lectura no puede escribir
+$ curl -X PUT -H 'x-ms-blob-type: BlockBlob' --data 'sobrescrito' \
+       "$BASE/informes/q4.txt?$SAS_LECTURA"
+<Code>AuthorizationPermissionMismatch
+<Message>This request is not authorized to perform this operation using this permission.
+[http 403]

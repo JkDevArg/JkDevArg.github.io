@@ -1,0 +1,8 @@
+# titulo: La URL caduca: pasado el plazo, Floci la rechaza
+$ aws s3 presign s3://cargas-privadas-lab/informe.txt --expires-in 1   # válida 1 segundo
+$ sleep 3
+$ curl -s "$URL"
+<Code>AccessDenied
+</Code>
+<Message>Request has expired.
+</Message>

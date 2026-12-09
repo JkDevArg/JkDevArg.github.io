@@ -1,0 +1,11 @@
+# titulo: Una URL firmada por app-lectora solo alcanza lo que app-lectora puede leer
+# app-lectora solo tiene s3:GetObject sobre informe.txt.
+
+$ curl -s "$URL_INFORME"     # firmada por app-lectora, objeto permitido
+informe trimestral - uso interno
+
+$ curl -s "$URL_SECRETO"     # misma firmante, objeto NO permitido
+<Code>AccessDenied
+</Code>
+<Message>User: arn:aws:iam::000000000000:user/app-lectora is not authorized to perform: s3:GetObject on resource: &quot;arn:aws:s3:::cargas-privadas-lab/secreto.txt&quot; because no identity-based policy allows the s3:GetObject action
+</Message>

@@ -1,0 +1,7 @@
+# titulo: Si se manipula la URL, la firma no cuadra
+# La misma firma, pero pidiendo otro objeto (secreto.txt en vez de informe.txt):
+$ curl -s "${URL/informe.txt/secreto.txt}"
+<Code>SignatureDoesNotMatch
+</Code>
+<Message>The request signature we calculated does not match the signature you provided.
+</Message>

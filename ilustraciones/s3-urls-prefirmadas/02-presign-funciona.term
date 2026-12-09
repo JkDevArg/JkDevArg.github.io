@@ -1,0 +1,11 @@
+# titulo: Una URL prefirmada da acceso temporal sin tocar el bucket
+$ aws s3 presign s3://cargas-privadas-lab/informe.txt --expires-in 900
+http://127.0.0.1:4580/cargas-privadas-lab/informe.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256
+    &X-Amz-Credential=test%2F20261209%2Fus-east-1%2Fs3%2Faws4_request
+    &X-Amz-Date=20261209T162251Z
+    &X-Amz-Expires=900
+    &X-Amz-SignedHeaders=host
+    &X-Amz-Signature=9463502bde01db5072392d4c83f94527bfdfbf09ac77c45cff72a8f218b0f8cf
+
+$ curl -s "$URL"    # cliente anónimo, sin credenciales de AWS
+informe trimestral - uso interno

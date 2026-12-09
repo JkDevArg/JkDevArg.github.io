@@ -1,0 +1,17 @@
+# titulo: El bucket es privado: un GET anónimo no entra
+$ aws s3api get-public-access-block --bucket cargas-privadas-lab --query PublicAccessBlockConfiguration
+{
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+}
+
+$ curl -s http://127.0.0.1:4580/cargas-privadas-lab/informe.txt   # sin credenciales
+<?xml version="1.0" encoding="UTF-8"?>
+  <Error>
+  <Code>AccessDenied</Code>
+  <Message>Access Denied</Message>
+  <Resource>/cargas-privadas-lab/informe.txt</Resource>
+  <RequestId>2a324a85-e24a-4e75-8608-d91d09b83724</RequestId>
+  </Error>

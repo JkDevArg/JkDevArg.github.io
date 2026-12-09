@@ -1,0 +1,11 @@
+# titulo: URL firmada V4: acceso temporal sin credenciales del cliente
+$ blob.generate_signed_url(version='v4', method='GET', expiration=15min)
+http://127.0.0.1:4585/entregables-lab/reporte.txt?X-Goog-Algorithm=GOOG4-RSA-SHA256
+    &X-Goog-Credential=firmador%40demo-lab.iam.gserviceaccount.com%2F20261209%2Fauto%2Fstorage%2Fgoog4_request
+    &X-Goog-Date=20261209T163429Z
+    &X-Goog-Expires=900
+    &X-Goog-SignedHeaders=host
+    &X-Goog-Signature=8ae09d08d6c96702e1e29cebb0bfdbf71256bb5d201c25f61267e9e6a8949b0a583dc9488eba2e4cee2e376d95ad2a86e214f991470ccc5a69d8f557073682f89203a4f8b6ca081ad65e87d330cf0e4db573f9ee3907b5fa8afe95d71fca41effc4d08a767bd73f5bc3a314c997395d5d1b0a7890c719c6a320e54ed5ab5063a3ff4cce1cc7c4d2acad66b82586e7819f807ec0855eac6403abd5c85b20be0f8e53a4c12b70bcf51df9f15a17fc7ef888a0e9f8ac0afa9a17b5fd98b9f10b47ff8930c2f17a71ce8b22779cb0e2fbb080a6fbd1f1c824d3a30b5ae50033c8d9056d9b463f3c4994a5585bd9cc64879e25ecb8c5ac1b4c7274c3f0766d0cd4217
+
+# La firma (GOOG4-RSA-SHA256) la calcula una cuenta de servicio con su llave.
+# En GCS real esta firma se valida; fake-gcs la ignora y serviria igual sin ella.

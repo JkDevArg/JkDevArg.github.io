@@ -1,0 +1,8 @@
+# titulo: Con acceso público a nivel de contenedor, cualquiera entra
+# Alguien pone el contenedor en 'public access = blob':
+$ container.set_container_access_policy(public_access=PublicAccess.Blob)
+
+$ curl http://127.0.0.1:10010/devstoreaccount1/informes/q4.txt    # el mismo GET anónimo de antes
+informe Q4 - uso interno
+
+[http 200]

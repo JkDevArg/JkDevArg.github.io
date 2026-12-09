@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x700"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="648" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Una URL prefirmada es una credencial temporal, no un permiso nuevo</text>
+  <text x="32" y="72" class="sub">El firmante empaqueta en la URL su firma, un plazo y el objeto; el cliente anónimo solo la presenta.</text>
+
+  <!-- Firmante -->
+  <rect x="32" y="104" width="206" height="132" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="52" y="134" class="etq" fill="#22d3ee">firmante</text>
+  <text x="52" y="164" class="t">App con permisos</text>
+  <text x="52" y="190" class="m">s3:GetObject</text>
+  <text x="52" y="212" class="m">informe.txt</text>
+
+  <path d="M238 170 L 286 170" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- URL prefirmada -->
+  <rect x="288" y="104" width="360" height="132" rx="14" class="caja"/>
+  <text x="308" y="134" class="etq" fill="#7c8493">url prefirmada</text>
+  <text x="308" y="160" class="m">…/informe.txt?</text>
+  <text x="308" y="182" class="m">X-Amz-Credential=firmante</text>
+  <text x="308" y="204" class="m">X-Amz-Signature=…</text>
+  <text x="308" y="226" class="m">X-Amz-Expires=900</text>
+
+  <path d="M648 170 L 696 170" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- Cliente -->
+  <rect x="698" y="104" width="206" height="132" rx="14" class="caja"/>
+  <text x="718" y="134" class="etq" fill="#7c8493">cliente</text>
+  <text x="718" y="164" class="t">Cliente anónimo</text>
+  <text x="718" y="190" class="tc">curl, sin</text>
+  <text x="718" y="210" class="tc">credenciales de AWS</text>
+
+  <path d="M801 236 L 801 266" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- Gate -->
+  <rect x="32" y="268" width="1088" height="300" rx="14" class="zona"/>
+  <text x="52" y="298" class="etq" fill="#22d3ee">S3 valida; basta que una falle para denegar</text>
+
+  <!-- check 1 -->
+  <rect x="56" y="318" width="486" height="64" rx="10" class="caja" stroke="#4ade80"/>
+  <text x="76" y="345" class="t">¿La firma cuadra?</text>
+  <text x="76" y="368" class="tc">cambiar el objeto o un parámetro la rompe</text>
+  <path d="M544 350 L 616 350" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="628" y="355" class="m" fill="#f87171">SignatureDoesNotMatch</text>
+
+  <!-- check 2 -->
+  <rect x="56" y="392" width="486" height="64" rx="10" class="caja" stroke="#22d3ee"/>
+  <text x="76" y="419" class="t">¿Sigue vigente?</text>
+  <text x="76" y="442" class="tc">X-Amz-Expires fija el plazo (segundos)</text>
+  <path d="M544 424 L 616 424" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="628" y="429" class="m" fill="#f87171">Request has expired</text>
+
+  <!-- check 3 -->
+  <rect x="56" y="466" width="486" height="64" rx="10" class="caja" stroke="#22d3ee"/>
+  <text x="76" y="493" class="t">¿El firmante puede ese objeto?</text>
+  <text x="76" y="516" class="tc">la URL hereda sus permisos, no los amplía</text>
+  <path d="M544 498 L 616 498" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="628" y="503" class="m" fill="#f87171">AccessDenied</text>
+
+  <text x="628" y="545" class="t" fill="#4ade80">Las tres pasan → 200 + el objeto</text>
+
+  <text x="32" y="600" class="tc">Una URL prefirmada es una credencial al portador: quien la tiene, entra. El riesgo real es el plazo largo y el método.</text>
+  <text x="32" y="624" class="tc">Fírmala con una identidad de mínimo privilegio y con la caducidad más corta que sirva; una URL de PUT deja subir, no solo leer.</text>
+</svg>
+</div></body></html>

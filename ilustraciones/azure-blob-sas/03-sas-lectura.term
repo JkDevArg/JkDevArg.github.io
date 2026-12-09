@@ -1,0 +1,11 @@
+# titulo: Un SAS de solo lectura da acceso acotado y firmado
+$ sas = generate_blob_sas(permission=read, expiry=+1h)
+$ curl "$BASE/informes/q4.txt?$SAS"    # con el SAS
+informe Q4 - uso interno
+
+[http 200]
+
+$ curl "$BASE/informes/q4.txt"          # sin el SAS
+<Code>AuthorizationFailure
+<Message>Server failed to authenticate the request. Make sure the value of the Authorization header is formed correctly including the signature.
+[http 403]

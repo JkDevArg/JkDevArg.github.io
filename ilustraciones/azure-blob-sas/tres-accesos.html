@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x620"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="604" viewBox="0 0 1152 604" xmlns="http://www.w3.org/2000/svg">
+  <text x="32" y="46" class="titulo">Tres formas de llegar a un blob (y cuánto abres con cada una)</text>
+  <text x="32" y="72" class="sub">De menos a más control. El SAS acota; el account key no se acota ni caduca.</text>
+
+  <!-- Público -->
+  <rect x="32" y="104" width="352" height="398" rx="14" class="caja" stroke="#f87171"/>
+  <text x="56" y="136" class="etq" fill="#f87171">acceso público</text>
+  <text x="56" y="166" class="t">Nivel del contenedor</text>
+  <line x1="56" y1="182" x2="360" y2="182" stroke="#2b3344"/>
+  <text x="56" y="212" class="tc">· Anónimo, sin firma</text>
+  <text x="56" y="238" class="tc">· Sin plazo de caducidad</text>
+  <text x="56" y="264" class="tc">· Todo o nada sobre el contenedor</text>
+  <text x="56" y="452" class="m" fill="#f87171">Si se activa, cualquiera</text>
+  <text x="56" y="474" class="m" fill="#f87171">en Internet lee el blob.</text>
+
+  <!-- SAS -->
+  <rect x="400" y="104" width="352" height="398" rx="14" class="caja" stroke="#4ade80"/>
+  <text x="424" y="136" class="etq" fill="#4ade80">sas</text>
+  <text x="424" y="166" class="t">Shared Access Signature</text>
+  <line x1="424" y1="182" x2="728" y2="182" stroke="#2b3344"/>
+  <text x="424" y="212" class="tc">· Firma HMAC con el key</text>
+  <text x="424" y="238" class="tc">· Permisos: lectura, escritura…</text>
+  <text x="424" y="264" class="tc">· Recurso: este blob o prefijo</text>
+  <text x="424" y="290" class="tc">· Caducidad: minutos u horas</text>
+  <text x="424" y="452" class="m" fill="#4ade80">Acceso acotado y temporal:</text>
+  <text x="424" y="474" class="m" fill="#4ade80">lo bueno para compartir.</text>
+
+  <!-- Account key -->
+  <rect x="768" y="104" width="352" height="398" rx="14" class="caja" stroke="#f87171"/>
+  <text x="792" y="136" class="etq" fill="#f87171">account key</text>
+  <text x="792" y="166" class="t">Connection string</text>
+  <line x1="792" y1="182" x2="1096" y2="182" stroke="#2b3344"/>
+  <text x="792" y="212" class="tc">· Control total de la cuenta</text>
+  <text x="792" y="238" class="tc">· No se acota a un recurso</text>
+  <text x="792" y="264" class="tc">· No caduca (hasta rotarla)</text>
+  <text x="792" y="452" class="m" fill="#f87171">Si se filtra (repo, log),</text>
+  <text x="792" y="474" class="m" fill="#f87171">es la cuenta entera.</text>
+
+  <text x="32" y="552" class="tc">En Azure, lo recomendado hoy es Entra ID + RBAC, o un user delegation SAS (firmado con una identidad, no con el account key).</text>
+  <text x="32" y="576" class="tc">Azurite no emula Entra ID; ese punto lo apoyo en la documentación. Lo demás —público, SAS y account key— está probado en el laboratorio.</text>
+</svg>
+</div></body></html>

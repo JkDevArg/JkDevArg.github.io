@@ -1,0 +1,8 @@
+# titulo: Una URL prefirmada de PUT deja subir archivos sin credenciales
+# La CLI solo prefirma GET; una URL de escritura se genera en la app con el SDK:
+$ python -c "...generate_presigned_url('put_object', Bucket=..., Key='subida-anonima.txt')"
+
+$ curl -s -o /dev/null -w 'http=%{http_code}\n' -X PUT --data 'subido por un anonimo' "$URL_PUT"
+http=200
+$ aws s3 ls s3://cargas-privadas-lab/subida-anonima.txt   # con credenciales, confirmamos que quedó
+2026-12-09 11:23:04         21 subida-anonima.txt

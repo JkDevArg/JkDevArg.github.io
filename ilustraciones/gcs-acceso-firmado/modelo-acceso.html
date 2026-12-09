@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x620"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="604" viewBox="0 0 1152 604" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">El acceso a un objeto de GCS no vive en el objeto: vive en IAM</text>
+  <text x="32" y="72" class="sub">GCS trae dos sistemas de acceso; UBLA apaga uno y deja un único lugar donde decidir.</text>
+
+  <!-- Izquierda: sin UBLA -->
+  <rect x="32" y="100" width="500" height="330" rx="14" class="zona"/>
+  <text x="52" y="130" class="etq" fill="#f87171">sin ubla · dos sistemas</text>
+  <text x="52" y="158" class="t">ACLs + IAM a la vez</text>
+
+  <rect x="56" y="178" width="214" height="104" rx="10" class="caja"/>
+  <text x="76" y="206" class="t">ACL por objeto</text>
+  <text x="76" y="230" class="tc">cada objeto puede tener</text>
+  <text x="76" y="250" class="tc">su propio acceso, incluso</text>
+  <text x="76" y="270" class="tc">a allUsers</text>
+
+  <rect x="294" y="178" width="214" height="104" rx="10" class="caja"/>
+  <text x="314" y="206" class="t">IAM del bucket</text>
+  <text x="314" y="230" class="tc">roles sobre el bucket</text>
+  <text x="314" y="250" class="tc">y el proyecto</text>
+
+  <text x="56" y="320" class="tc">Un objeto puede quedar público por su ACL aunque</text>
+  <text x="56" y="342" class="tc">el IAM del bucket esté cerrado. Dos lugares que revisar.</text>
+
+  <!-- UBLA -->
+  <text x="548" y="250" class="etq" fill="#22d3ee">ubla</text>
+  <path d="M540 270 L 612 270" class="flecha acento" marker-end="url(#pa)"/>
+
+  <!-- Derecha: con UBLA -->
+  <rect x="620" y="100" width="500" height="330" rx="14" class="zona"/>
+  <text x="640" y="130" class="etq" fill="#4ade80">con ubla · un solo sistema</text>
+  <text x="640" y="158" class="t">Solo IAM manda</text>
+
+  <rect x="644" y="178" width="452" height="104" rx="10" class="caja" stroke="#4ade80"/>
+  <text x="664" y="206" class="t">IAM del bucket / proyecto</text>
+  <text x="664" y="232" class="tc">las ACLs se apagan; el acceso se decide</text>
+  <text x="664" y="252" class="tc">en un único lugar, con roles</text>
+
+  <text x="644" y="320" class="tc">Un solo punto de verdad para auditar.</text>
+  <text x="644" y="342" class="tc">Es la configuración recomendada.</text>
+
+  <!-- Banda inferior -->
+  <rect x="32" y="452" width="540" height="72" rx="12" class="caja" stroke="#f87171"/>
+  <text x="52" y="482" class="etq" fill="#f87171">hacer público</text>
+  <text x="52" y="508" class="tc">conceder a allUsers el rol Storage Object Viewer</text>
+
+  <rect x="580" y="452" width="540" height="72" rx="12" class="caja" stroke="#4ade80"/>
+  <text x="600" y="482" class="etq" fill="#4ade80">baranda</text>
+  <text x="600" y="508" class="tc">Public Access Prevention impide volverlo público</text>
+
+  <text x="32" y="566" class="tc">Un emulador de almacenamiento no reproduce IAM: por eso, en el laboratorio, fake-gcs sirvió todo abierto sin credenciales.</text>
+</svg>
+</div></body></html>
