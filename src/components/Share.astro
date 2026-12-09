@@ -1,0 +1,130 @@
+---
+// Boton "Compartir": abre el menu nativo del sistema donde exista (movil y
+// navegadores compatibles) y, en cualquier caso, ofrece copiar el enlace y
+// compartir a redes. Los enlaces de red se arman en build; el JS solo maneja
+// el menu, el compartir nativo y copiar.
+interface Props {
+  url: string;
+  title: string;
+}
+const { url, title } = Astro.props;
+const text = `${title} ${url}`;
+const wa = `https://wa.me/?text=${encodeURIComponent(text)}`;
+const x = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+const li = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const mail = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`;
+---
+
+<div class="share" data-url={url} data-title={title}>
+  <button type="button" class="share-btn" aria-haspopup="true" aria-expanded="false">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="18" cy="5" r="3"></circle>
+      <circle cx="6" cy="12" r="3"></circle>
+      <circle cx="18" cy="19" r="3"></circle>
+      <line x1="8.6" y1="10.5" x2="15.4" y2="6.5"></line>
+      <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
+    </svg>
+    <span>Compartir</span>
+  </button>
+  <div class="share-menu" role="menu" hidden>
+    <button type="button" class="share-item share-native" role="menuitem" hidden>Compartir…</button>
+    <button type="button" class="share-item share-copy" role="menuitem">Copiar enlace</button>
+    <a class="share-item" role="menuitem" href={wa} target="_blank" rel="noopener">WhatsApp</a>
+    <a class="share-item" role="menuitem" href={x} target="_blank" rel="noopener">X / Twitter</a>
+    <a class="share-item" role="menuitem" href={li} target="_blank" rel="noopener">LinkedIn</a>
+    <a class="share-item" role="menuitem" href={mail}>Correo</a>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.share');
+  if (root) {
+    const btn = root.querySelector<HTMLButtonElement>('.share-btn')!;
+    const menu = root.querySelector<HTMLElement>('.share-menu')!;
+    const nativeBtn = root.querySelector<HTMLButtonElement>('.share-native')!;
+    const copyBtn = root.querySelector<HTMLButtonElement>('.share-copy')!;
+    const url = root.dataset.url ?? location.href;
+    const title = root.dataset.title ?? document.title;
+
+    if (typeof navigator.share === 'function') nativeBtn.hidden = false;
+
+    const openMenu = () => { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); };
+    const closeMenu = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+
+    btn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+
+    nativeBtn.addEventListener('click', async () => {
+      try { await navigator.share({ title, url }); } catch { /* cancelado */ }
+      closeMenu();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        copyBtn.textContent = 'Enlace copiado ✓';
+        copyBtn.dataset.done = '';
+      } catch {
+        copyBtn.textContent = 'No se pudo copiar';
+      }
+      setTimeout(() => { copyBtn.textContent = 'Copiar enlace'; delete copyBtn.dataset.done; }, 1800);
+    });
+
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+    document.addEventListener('click', (e) => { if (!root.contains(e.target as Node)) closeMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  }
+</script>
+
+<style>
+  .share { position: relative; margin-left: auto; }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .share-btn:hover { border-color: var(--accent); color: var(--text); }
+  .share-btn .ico { width: 15px; height: 15px; }
+
+  .share-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    min-width: 170px;
+    display: grid;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.6);
+  }
+  .share-item {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.88rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .share-item:hover { background: var(--bg); color: var(--text); }
+  .share-item[data-done] { color: #4ade80; }
+
+  /* El atributo hidden debe ganar al display de arriba. */
+  .share-menu[hidden],
+  .share-item[hidden] { display: none; }
+</style>

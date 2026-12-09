@@ -6,6 +6,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CloudBadge from '../../components/CloudBadge.astro';
 import Toc from '../../components/Toc.astro';
 import CopyCode from '../../components/CopyCode.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import Share from '../../components/Share.astro';
 import { cloudOf, formatDate, getPosts, isoDate, postUrl, readingTime, tagUrl, type Post } from '../../lib/posts';
 import { SITE } from '../../site.config';
 import '../../styles/prose.css';
@@ -82,6 +84,7 @@ const editUrl = `${SITE.repo}/edit/main/src/content/posts/${post.filePath?.split
         {updated && <span>(actualizado <time datetime={isoDate(updated)}>{formatDate(updated)}</time>)</span>}
         <span aria-hidden="true">·</span>
         <span>{minutes} min de lectura</span>
+        <Share url={url} title={title} />
       </div>
     </header>
 
@@ -127,6 +130,7 @@ const editUrl = `${SITE.repo}/edit/main/src/content/posts/${post.filePath?.split
   </article>
 
   <CopyCode />
+  <Lightbox />
 </BaseLayout>
 
 <style>
