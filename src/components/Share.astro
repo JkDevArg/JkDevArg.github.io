@@ -16,7 +16,7 @@ const mail = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURICompo
 ---
 
 <div class="share" data-url={url} data-title={title}>
-  <button type="button" class="share-btn" aria-haspopup="true" aria-expanded="false">
+  <button type="button" class="share-btn" aria-haspopup="true" aria-expanded="false" aria-label="Compartir" title="Compartir">
     <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="18" cy="5" r="3"></circle>
       <circle cx="6" cy="12" r="3"></circle>
@@ -24,7 +24,6 @@ const mail = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURICompo
       <line x1="8.6" y1="10.5" x2="15.4" y2="6.5"></line>
       <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
     </svg>
-    <span>Compartir</span>
   </button>
   <div class="share-menu" role="menu" hidden>
     <button type="button" class="share-item share-native" role="menuitem" hidden>Compartir…</button>
@@ -80,19 +79,18 @@ const mail = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURICompo
   .share-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.7rem;
+    justify-content: center;
+    padding: 0.4rem;
     border: 1px solid var(--border);
     border-radius: 9px;
     background: var(--surface);
     color: var(--text-muted);
     font: inherit;
-    font-size: 0.85rem;
     cursor: pointer;
     transition: border-color 0.15s, color 0.15s;
   }
   .share-btn:hover { border-color: var(--accent); color: var(--text); }
-  .share-btn .ico { width: 15px; height: 15px; }
+  .share-btn .ico { width: 17px; height: 17px; display: block; }
 
   .share-menu {
     position: absolute;
