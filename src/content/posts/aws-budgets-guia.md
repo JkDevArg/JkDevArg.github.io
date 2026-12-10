@@ -114,6 +114,34 @@ aws budgets create-budget \
 
 > Sustituye `123456789012` por tu *account ID* real y el correo por el tuyo. Desde la consola, en la plantilla, puedes descargar este mismo JSON con **Template settings → JSON** para reutilizarlo en CloudFormation.
 
+## Paso 3 (opcional) · Que la acción haga algo: *budget actions*
+
+Hasta aquí Budgets avisa. Si quieres que, además, **reaccione** al cruzar un umbral, eso son las *budget actions*. Es el salto de «me llegó un correo» a «AWS tomó una medida por mí». Potente, y por lo mismo hay que montarlo con la cabeza fría.
+
+Lo primero que conviene entender: una acción **se engancha a un umbral de alerta concreto**, no al presupuesto en bloque. En el paso de alertas, bajo **Attach actions - Optional**, con **Add Action**, le cuelgas una acción a —por ejemplo— ese umbral del 100 % proyectado.
+
+![Flujo de una budget action: el umbral cruzado hace que Budgets asuma un rol IAM y ejecute la acción, automática o previa aprobación](../../assets/blog/aws-budgets-guia/budget-actions.png)
+*La acción cuelga de un umbral. Al cruzarlo, Budgets asume un rol IAM y ejecuta —sola o tras tu aprobación. No se revierte por su cuenta.*
+
+**Qué puede hacer** (eliges en *Which action type should be applied when the budget threshold has been exceeded*):
+
+- **Aplicar una IAM policy** a usuarios, grupos o roles — por ejemplo, adjuntar una política de solo-lectura o de denegar, para frenar que se sigan creando recursos.
+- **Adjuntar una SCP** (*Service Control Policy*) a nivel de organización. Solo la **cuenta de gestión** puede aplicar SCPs.
+- **Parar instancias EC2 o RDS** concretas que marques — corta el gasto por hora de golpe.
+
+Puedes enganchar **varias acciones** a una misma alerta.
+
+**Quién la ejecuta: un rol IAM.** En **Select IAM role** eliges un rol que Budgets *asume* para actuar en tu nombre. Ese rol necesita dos cosas: permiso para hacer la acción (p. ej. `iam:AttachUserPolicy`, `ec2:StopInstances`, `rds:StopDBInstance`…) y una política de confianza que deje al servicio `budgets.amazonaws.com` asumirlo (con condiciones `aws:SourceAccount`/`aws:SourceArn` para evitar el *confused deputy*). AWS recomienda usar su política gestionada para esto.
+
+**¿Automática o con tu visto bueno?** El campo clave es *Do you want to automatically run this action when this threshold is exceeded*:
+
+- **Yes:** al cruzar el umbral, la acción se ejecuta sola.
+- **No:** queda en estado **Requires approval**. Tú entras, revisas y la disparas con **Run action → Yes, I am sure**. Para algo que puede cortar servicio, empieza siempre por aquí.
+
+**No se revierte sola.** Cuando subas el presupuesto o pase el susto, deshaces la acción **a mano** desde **Action history** (queda como **Reversed**; **Reset** la vuelve a evaluar en el mismo periodo). El historial de la consola guarda los últimos 60 días; el completo está en CloudTrail.
+
+> Cuidado con esto en una cuenta donde haya algo en marcha: una acción puede quitarte permisos o parar una instancia en medio de una prueba. Pruébalas sabiendo exactamente a quién afectan, y usa primero el modo con aprobación manual.
+
 ## Buenas prácticas
 
 - **Pon el presupuesto lo primero.** En una cuenta nueva, antes de crear recursos. La factura que duele es la que nadie estaba mirando.
@@ -132,4 +160,4 @@ aws budgets create-budget \
 - **La alerta real se manda una vez por periodo**, la primera vez que cruzas el umbral. La proyectada puede repetirse si la estimación sube, baja y vuelve a subir.
 - **Los correos se verifican.** Si no te llegan avisos, revisa que el destinatario confirmó su dirección.
 
-Montar esto toma cinco minutos y te quita el miedo de encima: ya puedes practicar en AWS sabiendo que, si algo se te escapa, un correo te lo dirá antes de que se convierta en una factura. Si quieres el siguiente escalón —que un umbral *haga* algo en vez de solo avisar—, ese es el terreno de las *budget actions* y las alarmas de CloudWatch, para otra nota.
+Montar el presupuesto con sus alertas toma cinco minutos y te quita el miedo de encima: ya puedes practicar en AWS sabiendo que, si algo se te escapa, un correo te lo dirá antes de que se convierta en una factura. Y si quieres el siguiente escalón, las *budget actions* dejan que un umbral *actúe* —no solo avise—, con la precaución que vimos. Empieza por la alerta, que es gratis y no rompe nada; añade las acciones cuando sepas exactamente qué quieres que toquen.

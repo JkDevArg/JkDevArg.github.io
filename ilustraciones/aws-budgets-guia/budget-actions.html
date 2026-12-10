@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x660"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="612" viewBox="0 0 1152 612" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#ff9900"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Budget actions: cuando el umbral hace algo, no solo avisa</text>
+  <text x="32" y="72" class="sub">La acción se engancha a un umbral de alerta. Al cruzarlo, Budgets asume un rol IAM y la ejecuta.</text>
+
+  <!-- Umbral -->
+  <rect x="32" y="104" width="236" height="132" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="52" y="134" class="etq" fill="#22d3ee">umbral cruzado</text>
+  <text x="52" y="164" class="t">Alerta de la nota</text>
+  <text x="52" y="190" class="m">80 % · Actual</text>
+  <text x="52" y="214" class="tc">a este umbral le cuelgas la acción</text>
+
+  <path d="M268 170 L 340 170" class="flecha" marker-end="url(#pf)"/>
+
+  <!-- Budgets asume rol -->
+  <rect x="344" y="104" width="452" height="132" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="364" y="134" class="etq" fill="#ff9900">aws budgets asume un rol iam</text>
+  <rect x="364" y="146" width="412" height="36" rx="8" class="caja" stroke="#4ade80"/>
+  <text x="380" y="170" class="tc"><tspan class="m" fill="#4ade80">Yes</tspan>  → se ejecuta sola al cruzar el umbral</text>
+  <rect x="364" y="190" width="412" height="36" rx="8" class="caja"/>
+  <text x="380" y="214" class="tc"><tspan class="m" fill="#ff9900">No</tspan>   → queda «Requires approval»; la corres tú</text>
+
+  <path d="M796 170 L 868 170" class="flecha aws" marker-end="url(#pa)"/>
+
+  <!-- Acción -->
+  <rect x="872" y="104" width="248" height="132" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="892" y="134" class="etq" fill="#ff9900">acción ejecutada</text>
+  <text x="892" y="164" class="t">Aplica el cambio</text>
+  <text x="892" y="190" class="tc">sobre tu cuenta,</text>
+  <text x="892" y="210" class="tc">no solo un correo</text>
+
+  <!-- Tipos de acción -->
+  <rect x="32" y="268" width="1088" height="196" rx="14" class="zona"/>
+  <text x="52" y="298" class="etq" fill="#22d3ee">qué puede hacer la acción (puedes enganchar varias)</text>
+
+  <rect x="56" y="314" width="340" height="130" rx="10" class="caja"/>
+  <text x="76" y="342" class="t">Aplicar una IAM policy</text>
+  <text x="76" y="368" class="tc">adjunta una política (p. ej.</text>
+  <text x="76" y="388" class="tc">solo-lectura o denegar) a</text>
+  <text x="76" y="408" class="tc">usuarios, grupos o roles.</text>
+  <text x="76" y="432" class="m" fill="#8b93a3">frena acciones nuevas</text>
+
+  <rect x="412" y="314" width="340" height="130" rx="10" class="caja"/>
+  <text x="432" y="342" class="t">Adjuntar una SCP</text>
+  <text x="432" y="368" class="tc">una Service Control Policy</text>
+  <text x="432" y="388" class="tc">a nivel de organización.</text>
+  <text x="432" y="412" class="m" fill="#ff9900">solo cuenta de gestión</text>
+
+  <rect x="768" y="314" width="328" height="130" rx="10" class="caja"/>
+  <text x="788" y="342" class="t">Parar EC2 / RDS</text>
+  <text x="788" y="368" class="tc">detiene instancias concretas</text>
+  <text x="788" y="388" class="tc">que tú marcas.</text>
+  <text x="788" y="412" class="m" fill="#8b93a3">corta el gasto por hora</text>
+
+  <text x="32" y="506" class="t" fill="#ff9900">No se revierte sola.</text>
+  <text x="212" y="506" class="tc">Cuando sube el presupuesto o pasa el susto, deshaces la acción a mano desde Action history (queda «Reversed»).</text>
+  <text x="32" y="534" class="tc">El rol IAM que eliges necesita permiso para hacer eso (adjuntar políticas, parar instancias). Pruébalas sabiendo exactamente qué van a tocar: pueden cortarte algo en marcha.</text>
+</svg>
+</div></body></html>
