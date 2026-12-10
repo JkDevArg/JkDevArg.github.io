@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x640"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="592" viewBox="0 0 1152 592" xmlns="http://www.w3.org/2000/svg">
+  <text x="32" y="46" class="titulo">Las alertas: dónde y cuándo quieres que te avise</text>
+  <text x="32" y="72" class="sub">Set alert threshold. Lo bueno es poner dos: uno sobre el gasto real y otro sobre el proyectado.</text>
+
+  <!-- Panel -->
+  <rect x="32" y="100" width="1088" height="400" rx="14" class="caja"/>
+  <text x="56" y="140" class="etq" fill="#ff9900">set alert threshold</text>
+
+  <!-- Umbral 1 -->
+  <rect x="56" y="156" width="510" height="168" rx="12" class="caja" stroke="#4ade80"/>
+  <text x="76" y="184" class="etq" fill="#4ade80">umbral 1 · pronto</text>
+  <text x="76" y="212" class="tc">Threshold</text>
+  <rect x="76" y="222" width="120" height="42" rx="8" fill="#0e131d" stroke="#2b3344" stroke-width="1.5"/>
+  <text x="94" y="249" class="m">80</text>
+  <rect x="210" y="222" width="256" height="42" rx="8" fill="#0e131d" stroke="#2b3344" stroke-width="1.5"/>
+  <text x="228" y="249" class="m">% of budgeted amount</text>
+  <text x="76" y="294" class="tc">Trigger</text>
+  <circle cx="156" cy="289" r="8" fill="none" stroke="#4ade80" stroke-width="2"/>
+  <circle cx="156" cy="289" r="3.5" fill="#4ade80"/>
+  <text x="172" y="294" class="t">Actual</text>
+  <circle cx="300" cy="289" r="8" fill="none" stroke="#5b6472" stroke-width="2"/>
+  <text x="316" y="294" class="tc">Forecasted</text>
+
+  <!-- Umbral 2 -->
+  <rect x="586" y="156" width="510" height="168" rx="12" class="caja" stroke="#ff9900"/>
+  <text x="606" y="184" class="etq" fill="#ff9900">umbral 2 · proyección</text>
+  <text x="606" y="212" class="tc">Threshold</text>
+  <rect x="606" y="222" width="120" height="42" rx="8" fill="#0e131d" stroke="#2b3344" stroke-width="1.5"/>
+  <text x="624" y="249" class="m">100</text>
+  <rect x="740" y="222" width="256" height="42" rx="8" fill="#0e131d" stroke="#2b3344" stroke-width="1.5"/>
+  <text x="758" y="249" class="m">% of budgeted amount</text>
+  <text x="606" y="294" class="tc">Trigger</text>
+  <circle cx="686" cy="289" r="8" fill="none" stroke="#5b6472" stroke-width="2"/>
+  <text x="702" y="294" class="tc">Actual</text>
+  <circle cx="820" cy="289" r="8" fill="none" stroke="#ff9900" stroke-width="2"/>
+  <circle cx="820" cy="289" r="3.5" fill="#ff9900"/>
+  <text x="836" y="294" class="t">Forecasted</text>
+
+  <text x="56" y="358" class="m" fill="#22d3ee">+ Add an alert threshold</text>
+
+  <!-- Notificación -->
+  <text x="56" y="398" class="etq" fill="#ff9900">notification preferences</text>
+  <text x="56" y="424" class="tc">Email recipients</text>
+  <rect x="56" y="434" width="700" height="44" rx="9" fill="#0e131d" stroke="#2b3344" stroke-width="1.5"/>
+  <text x="74" y="462" class="m">tu-correo@ejemplo.com</text>
+  <rect x="936" y="434" width="160" height="44" rx="9" fill="#ff9900"/>
+  <text x="1016" y="462" class="t" fill="#121722" text-anchor="middle">Create budget</text>
+
+  <text x="32" y="540" class="tc">Cada alerta necesita al menos un destino: un correo, un tema de SNS o una budget action.</text>
+  <text x="32" y="562" class="tc">El 80 % real llega una vez por mes; el 100 % proyectado puede repetirse si la proyección sube, baja y vuelve a subir.</text>
+</svg>
+</div></body></html>
