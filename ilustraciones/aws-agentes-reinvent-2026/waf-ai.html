@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x620"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="576" viewBox="0 0 1152 576" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="fa" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="f-acento"/>
+    </marker>
+    <marker id="fm" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="f-mal"/>
+    </marker>
+    <marker id="fb" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="f-bien"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">WAF AI Security: el cortafuegos aprende a hablar MCP</text>
+  <text x="32" y="72" class="sub">GA desde el 23-nov. Descubre endpoints de IA y los filtra en dos capas: protocolo y contenido.</text>
+
+  <!-- Cliente -->
+  <rect x="32" y="130" width="150" height="90" rx="12" class="caja"/>
+  <text x="107" y="170" class="t" text-anchor="middle">Cliente</text>
+  <text x="107" y="192" class="tc" text-anchor="middle">o agente que</text>
+  <text x="107" y="210" class="tc" text-anchor="middle">llama a tu API</text>
+
+  <line x1="182" y1="175" x2="246" y2="175" class="flecha" stroke="#22d3ee" marker-end="url(#fa)"/>
+
+  <!-- Borde -->
+  <rect x="250" y="130" width="170" height="90" rx="12" class="caja"/>
+  <text x="335" y="166" class="t" text-anchor="middle">CloudFront</text>
+  <text x="335" y="188" class="tc" text-anchor="middle">ALB · API Gateway</text>
+  <text x="335" y="208" class="tc" text-anchor="middle">tu punto de entrada</text>
+
+  <line x1="420" y1="175" x2="484" y2="175" class="flecha" stroke="#22d3ee" marker-end="url(#fa)"/>
+
+  <!-- WAF AI Security -->
+  <rect x="488" y="104" width="300" height="300" rx="14" class="caja" stroke="#4ade80"/>
+  <text x="512" y="138" class="t" fill="#4ade80">WAF AI Security</text>
+  <rect x="700" y="120" width="54" height="24" rx="12" class="f-bien"/>
+  <text x="727" y="137" class="etq" fill="#071018" text-anchor="middle">GA</text>
+
+  <!-- Capa 1 -->
+  <rect x="512" y="158" width="252" height="98" rx="10" class="zona"/>
+  <text x="528" y="184" class="etq" fill="#22d3ee">capa 1 · protocolo</text>
+  <text x="528" y="210" class="tc">Valida la forma de los mensajes</text>
+  <text x="528" y="230" class="tc">MCP y A2A. Bloquea los</text>
+  <text x="528" y="250" class="tc">malformados antes de tu app.</text>
+
+  <!-- Capa 2 -->
+  <rect x="512" y="268" width="252" height="118" rx="10" class="zona"/>
+  <text x="528" y="294" class="etq" fill="#22d3ee">capa 2 · contenido</text>
+  <text x="528" y="320" class="tc">Con Bedrock Guardrails:</text>
+  <text x="528" y="340" class="tc">prompt injection, jailbreak y</text>
+  <text x="528" y="360" class="tc">contenido dañino — incluida la</text>
+  <text x="528" y="380" class="tc">inyección indirecta vía tools.</text>
+
+  <!-- Salidas -->
+  <line x1="788" y1="200" x2="864" y2="200" class="flecha" stroke="#f87171" marker-end="url(#fm)"/>
+  <rect x="868" y="168" width="252" height="66" rx="10" class="caja" stroke="#f87171"/>
+  <text x="892" y="196" class="t" fill="#f87171">Se bloquea</text>
+  <text x="892" y="218" class="tc">mensaje malformado o ataque detectado</text>
+
+  <line x1="788" y1="320" x2="864" y2="320" class="flecha" stroke="#4ade80" marker-end="url(#fb)"/>
+  <rect x="868" y="288" width="252" height="66" rx="10" class="caja" stroke="#4ade80"/>
+  <text x="892" y="316" class="t" fill="#4ade80">Pasa a tu endpoint</text>
+  <text x="892" y="338" class="tc">LLM, servidor MCP o agente A2A</text>
+
+  <!-- Nota inferior -->
+  <rect x="32" y="440" width="1088" height="104" rx="14" class="zona"/>
+  <text x="56" y="468" class="etq" fill="#22d3ee">lo que te ahorra — y lo que no</text>
+  <text x="56" y="496" class="tc">· El descubrimiento encuentra endpoints de IA que no sabías que estaban expuestos (shadow APIs), apoyado en el nuevo API Portal.</text>
+  <text x="56" y="520" class="tc">· La inspección de contenido usa Bedrock Guardrails y <tspan fill="#ff9900">se factura aparte</tspan>: actívala donde de verdad llega texto no confiable.</text>
+  <text x="56" y="544" class="tc"></text>
+</svg>
+</div></body></html>

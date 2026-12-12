@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x700"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="672" viewBox="0 0 1152 672" xmlns="http://www.w3.org/2000/svg">
+  <text x="32" y="46" class="titulo">La identidad llega a los agentes de IA</text>
+  <text x="32" y="72" class="sub">Lo que AWS presentó en re:Invent 2026 para asegurar agentes. Solo una pieza es GA; el resto está en preview.</text>
+
+  <!-- Leyenda -->
+  <rect x="820" y="30" width="86" height="26" rx="13" class="f-bien"/>
+  <text x="863" y="48" class="etq" fill="#071018" text-anchor="middle">GA</text>
+  <rect x="916" y="30" width="204" height="26" rx="13" class="zona"/>
+  <text x="1018" y="48" class="etq" fill="#9aa4b2" text-anchor="middle">preview</text>
+
+  <!-- Columna 1: IAM for agents -->
+  <rect x="32" y="100" width="260" height="470" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="56" y="134" class="t" fill="#ff9900">IAM for agents</text>
+  <rect x="56" y="148" width="92" height="24" rx="12" class="zona"/>
+  <text x="102" y="165" class="etq" fill="#9aa4b2" text-anchor="middle">preview</text>
+
+  <text x="56" y="214" class="t">Identidad de agente</text>
+  <text x="56" y="236" class="tc">cada agente/workload recibe</text>
+  <text x="56" y="256" class="tc">una identidad verificable,</text>
+  <text x="56" y="276" class="tc">compatible con <tspan class="m" fill="#ff9900">SPIFFE</tspan>.</text>
+
+  <text x="56" y="328" class="t">Credential Broker</text>
+  <text x="56" y="350" class="tc">tokens OAuth y API keys</text>
+  <text x="56" y="370" class="tc">para servicios externos,</text>
+  <text x="56" y="390" class="tc">de corta duración.</text>
+
+  <text x="56" y="442" class="t m" fill="#ff9900">credsd</text>
+  <text x="56" y="464" class="tc">daemon local: sella las</text>
+  <text x="56" y="484" class="tc">credenciales de la CLI en</text>
+  <text x="56" y="504" class="tc">TPM/enclave, no en archivo.</text>
+  <text x="56" y="536" class="tc">Developer preview: solo</text>
+  <text x="56" y="556" class="tc">para tu equipo, no producción.</text>
+
+  <!-- Columna 2: WAF AI Security (GA) -->
+  <rect x="308" y="100" width="260" height="470" rx="14" class="caja" stroke="#4ade80"/>
+  <text x="332" y="134" class="t" fill="#4ade80">WAF AI Security</text>
+  <rect x="332" y="148" width="54" height="24" rx="12" class="f-bien"/>
+  <text x="359" y="165" class="etq" fill="#071018" text-anchor="middle">GA</text>
+
+  <text x="332" y="214" class="t">Descubre endpoints</text>
+  <text x="332" y="236" class="tc">LLM, MCP y A2A detrás de</text>
+  <text x="332" y="256" class="tc">CloudFront, ALB y API GW.</text>
+
+  <text x="332" y="308" class="t">Valida el protocolo</text>
+  <text x="332" y="330" class="tc">bloquea mensajes MCP y</text>
+  <text x="332" y="350" class="tc">A2A malformados.</text>
+
+  <text x="332" y="402" class="t">Inspecciona contenido</text>
+  <text x="332" y="424" class="tc">con Bedrock Guardrails:</text>
+  <text x="332" y="444" class="tc">prompt injection y jailbreak,</text>
+  <text x="332" y="464" class="tc">incl. inyección indirecta en</text>
+  <text x="332" y="484" class="tc">respuestas de herramientas.</text>
+
+  <text x="332" y="536" class="tc" fill="#4ade80">Lo único listo para</text>
+  <text x="332" y="556" class="tc" fill="#4ade80">poner en producción hoy.</text>
+
+  <!-- Columna 3: Greenlight -->
+  <rect x="584" y="100" width="260" height="470" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="608" y="134" class="t" fill="#22d3ee">Greenlight</text>
+  <rect x="608" y="148" width="92" height="24" rx="12" class="zona"/>
+  <text x="654" y="165" class="etq" fill="#9aa4b2" text-anchor="middle">preview</text>
+
+  <text x="608" y="214" class="t">Verifica cada acción</text>
+  <text x="608" y="236" class="tc">antes de ejecutarla, fuera</text>
+  <text x="608" y="256" class="tc">del propio agente.</text>
+
+  <text x="608" y="308" class="t">Deny-by-default</text>
+  <text x="608" y="330" class="tc">reglas en lenguaje natural</text>
+  <text x="608" y="350" class="tc">convertidas en reglas</text>
+  <text x="608" y="370" class="tc">deterministas verificadas.</text>
+
+  <text x="608" y="422" class="t">Razonamiento</text>
+  <text x="608" y="444" class="tc">automatizado: la misma</text>
+  <text x="608" y="464" class="tc">base matemática que AWS</text>
+  <text x="608" y="484" class="tc">usa en las políticas IAM.</text>
+
+  <text x="608" y="536" class="tc">Despliega en AgentCore</text>
+  <text x="608" y="556" class="tc">Gateway y Strands.</text>
+
+  <!-- Columna 4: Continuum -->
+  <rect x="860" y="100" width="260" height="470" rx="14" class="caja" stroke="#a78bfa"/>
+  <text x="884" y="134" class="t" fill="#a78bfa">Continuum</text>
+  <rect x="884" y="148" width="92" height="24" rx="12" class="zona"/>
+  <text x="930" y="165" class="etq" fill="#9aa4b2" text-anchor="middle">preview</text>
+
+  <text x="884" y="214" class="t">Inventario de agentes</text>
+  <text x="884" y="236" class="tc">en AWS, Azure y GCP,</text>
+  <text x="884" y="256" class="tc">incluidos los no registrados</text>
+  <text x="884" y="276" class="tc">y el exceso de permisos.</text>
+
+  <text x="884" y="328" class="t">Cadena de suministro</text>
+  <text x="884" y="350" class="tc">revisa paquetes OSS, skills</text>
+  <text x="884" y="370" class="tc">de agentes y servidores MCP;</text>
+  <text x="884" y="390" class="tc">bloquea los maliciosos.</text>
+
+  <text x="884" y="442" class="t">Amenazas</text>
+  <text x="884" y="464" class="tc">detección y contención</text>
+  <text x="884" y="484" class="tc">sobre la actividad de</text>
+  <text x="884" y="504" class="tc">los agentes.</text>
+
+  <text x="884" y="534" class="tc">Preview por solicitud</text>
+  <text x="884" y="554" class="tc">(gated / public).</text>
+
+  <!-- Nota inferior -->
+  <rect x="32" y="596" width="1088" height="56" rx="14" class="zona"/>
+  <text x="56" y="622" class="etq" fill="#22d3ee">la foto completa</text>
+  <text x="56" y="644" class="tc">AWS trasladó IAM al mundo de los agentes: identidad propia, credenciales efímeras y verificación de acciones. Útil ya, pero planifica con el estado real: <tspan fill="#4ade80">GA</tspan> vs <tspan fill="#9aa4b2">preview</tspan>.</text>
+</svg>
+</div></body></html>

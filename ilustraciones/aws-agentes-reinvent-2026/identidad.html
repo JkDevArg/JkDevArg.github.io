@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x660"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="612" viewBox="0 0 1152 612" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="fl" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="f-gris"/>
+    </marker>
+    <marker id="flv" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="f-aws"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Antes: una llave compartida. Ahora: identidad por agente</text>
+  <text x="32" y="72" class="sub">IAM for agents da a cada agente una identidad verificable y efímera, en vez de claves estáticas que todos reutilizan.</text>
+
+  <!-- ANTES -->
+  <rect x="32" y="100" width="520" height="460" rx="14" class="caja" stroke="#f87171"/>
+  <text x="56" y="134" class="etq" fill="#f87171">antes — claves estáticas</text>
+
+  <rect x="72" y="166" width="120" height="56" rx="10" class="caja"/>
+  <text x="132" y="192" class="t" text-anchor="middle">Agente A</text>
+  <text x="132" y="210" class="tc" text-anchor="middle">en EKS</text>
+
+  <rect x="212" y="166" width="120" height="56" rx="10" class="caja"/>
+  <text x="272" y="192" class="t" text-anchor="middle">Agente B</text>
+  <text x="272" y="210" class="tc" text-anchor="middle">en Bedrock</text>
+
+  <rect x="352" y="166" width="120" height="56" rx="10" class="caja"/>
+  <text x="412" y="192" class="t" text-anchor="middle">Script</text>
+  <text x="412" y="210" class="tc" text-anchor="middle">en un host</text>
+
+  <line x1="132" y1="222" x2="260" y2="300" class="flecha" stroke="#f87171" marker-end="url(#fl)"/>
+  <line x1="272" y1="222" x2="272" y2="300" class="flecha" stroke="#f87171" marker-end="url(#fl)"/>
+  <line x1="412" y1="222" x2="284" y2="300" class="flecha" stroke="#f87171" marker-end="url(#fl)"/>
+
+  <rect x="152" y="306" width="240" height="64" rx="10" class="caja" stroke="#f87171"/>
+  <text x="272" y="333" class="t m" fill="#f87171" text-anchor="middle">AKIA… / secret</text>
+  <text x="272" y="354" class="tc" text-anchor="middle">una sola clave de larga vida</text>
+
+  <text x="56" y="416" class="t" fill="#f87171">El problema</text>
+  <text x="56" y="442" class="tc">· No sabes qué agente actuó: todos comparten la misma identidad.</text>
+  <text x="56" y="466" class="tc">· La clave vive meses; si se filtra, sirve en cualquier parte.</text>
+  <text x="56" y="490" class="tc">· CloudTrail solo ve «la clave», no «el agente B».</text>
+  <text x="56" y="514" class="tc">· Rotarla rompe a todos a la vez; nadie se atreve.</text>
+
+  <!-- DESPUES -->
+  <rect x="600" y="100" width="520" height="460" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="624" y="134" class="etq" fill="#ff9900">ahora — identidad por agente (preview)</text>
+
+  <rect x="640" y="166" width="120" height="56" rx="10" class="caja"/>
+  <text x="700" y="192" class="t" text-anchor="middle">Agente A</text>
+  <text x="700" y="210" class="tc" text-anchor="middle">en EKS</text>
+
+  <rect x="780" y="166" width="120" height="56" rx="10" class="caja"/>
+  <text x="840" y="192" class="t" text-anchor="middle">Agente B</text>
+  <text x="840" y="210" class="tc" text-anchor="middle">en Bedrock</text>
+
+  <rect x="920" y="166" width="120" height="56" rx="10" class="caja"/>
+  <text x="980" y="192" class="t" text-anchor="middle">Agente C</text>
+  <text x="980" y="210" class="tc" text-anchor="middle">en AgentCore</text>
+
+  <line x1="700" y1="222" x2="700" y2="296" class="flecha" stroke="#ff9900" marker-end="url(#flv)"/>
+  <line x1="840" y1="222" x2="840" y2="296" class="flecha" stroke="#ff9900" marker-end="url(#flv)"/>
+  <line x1="980" y1="222" x2="980" y2="296" class="flecha" stroke="#ff9900" marker-end="url(#flv)"/>
+
+  <rect x="640" y="300" width="120" height="48" rx="10" class="zona"/>
+  <text x="700" y="329" class="tc m" fill="#ff9900" text-anchor="middle">SVID a://…/A</text>
+  <rect x="780" y="300" width="120" height="48" rx="10" class="zona"/>
+  <text x="840" y="329" class="tc m" fill="#ff9900" text-anchor="middle">SVID a://…/B</text>
+  <rect x="920" y="300" width="120" height="48" rx="10" class="zona"/>
+  <text x="980" y="329" class="tc m" fill="#ff9900" text-anchor="middle">SVID a://…/C</text>
+
+  <text x="624" y="392" class="t" fill="#ff9900">Qué cambia</text>
+  <text x="624" y="418" class="tc">· Identidad propia y <tspan class="m" fill="#ff9900">SPIFFE</tspan>-compatible: JWT-SVID o X.509.</text>
+  <text x="624" y="442" class="tc">· AWS la emite solo tras atestar el servicio que ejecuta el agente.</text>
+  <text x="624" y="466" class="tc">· Credenciales de corta duración con renovación automática.</text>
+  <text x="624" y="490" class="tc">· Referenciable en políticas IAM y auditable por agente en CloudTrail.</text>
+  <text x="624" y="514" class="tc">· EKS, Bedrock AgentCore Runtime y Gateway, Regiones comerciales.</text>
+</svg>
+</div></body></html>
