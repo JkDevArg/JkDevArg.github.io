@@ -4,7 +4,6 @@ description: "Secretos fuera del appsettings.json: versiones, soft-delete y purg
 date: 2026-12-15
 cloud: azure
 tags: [Azure, Key Vault, Secretos, Soft-delete, Managed Identity]
-draft: true
 ---
 
 En la nota de [Azure Blob](/blog/azure-blob-sas/) vimos que el error más caro era tratar la *connection string* como "config" y dejarla en el código. La respuesta a ese problema tiene nombre: **Azure Key Vault**. Es donde deberían vivir las contraseñas, las llaves y las cadenas de conexión, para que la aplicación las lea en tiempo de ejecución y nunca aparezcan en un `appsettings.json` ni en el repositorio.

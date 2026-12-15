@@ -4,7 +4,6 @@ description: "El 'modo prueba' de Firestore abre tu base a cualquiera por 30 dí
 date: 2026-12-14
 cloud: gcp
 tags: [GCP, Firebase, Firestore, Security Rules, Autenticación]
-draft: true
 ---
 
 Si has hecho una app con Firebase, conoces el momento: creas la base de datos, Firestore te ofrece **"empezar en modo prueba"**, le das clic para salir del paso, y sigues programando. Lo que quizá no viste es la letra pequeña: el modo prueba deja tu base **abierta a cualquiera en Internet durante 30 días**. Y como el reloj corre callado, muchas apps llegan a producción con esas reglas intactas —o con el plazo extendido "para que no moleste"—.

@@ -4,7 +4,6 @@ description: "Un usuario que solo puede crear Lambdas se vuelve admin pasándole
 date: 2026-12-13
 cloud: aws
 tags: [IAM, PassRole, Escalada de privilegios, Lambda, Pentesting]
-draft: true
 ---
 
 En las [dos charlas](/charlas/) que di este año sobre AWS, el hilo fue el mismo: los permisos excesivos son el hallazgo clásico de todo pentester. Esta nota va un paso más allá y muestra **por qué** uno de esos permisos "de más" es tan caro. No hace falta ser administrador para volverse administrador; a veces basta con poder crear una función y pasarle un rol.
