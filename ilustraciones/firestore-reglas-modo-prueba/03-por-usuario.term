@@ -1,0 +1,15 @@
+# titulo: Reglas por usuario: cada quien solo toca su documento
+# Regla: match /usuarios/{uid} { allow read, write: if request.auth.uid == uid; }
+
+$ # 1) anónimo escribe en el doc de ana (sin token)
+$ curl -X PATCH .../usuarios/$UID_ANA -d '{"fields":{"bio":{"stringValue":"editado"}}}'
+PERMISSION_DENIED: false for 'create' @ L6, false for 'update' @ L6   [HTTP 403]
+
+$ # 2) ana, con su token, escribe en SU documento
+$ curl -X PATCH .../usuarios/$UID_ANA -H 'Authorization: Bearer $TOKEN_ANA' -d '{...}'
+OK: soy ana   [HTTP 200]
+
+$ # 3) ana intenta leer el documento de otro usuario
+$ curl .../usuarios/beto -H 'Authorization: Bearer $TOKEN_ANA'
+PERMISSION_DENIED: false for 'get' @ L6   [HTTP 403]
+# La identidad (request.auth.uid) y la ruta del documento deciden el acceso.

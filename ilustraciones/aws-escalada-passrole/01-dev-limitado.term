@@ -1,0 +1,9 @@
+# titulo: dev-lambda no puede tocar IAM directamente
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::000000000000:user/dev-lambda
+
+$ aws iam create-user --user-name intruso
+An error occurred (AccessDenied) when calling the CreateUser operation: User is not authorized to perform: iam:CreateUser
+
+$ aws iam attach-user-policy --user-name dev-lambda --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+An error occurred (AccessDenied) when calling the AttachUserPolicy operation: User is not authorized to perform: iam:AttachUserPolicy

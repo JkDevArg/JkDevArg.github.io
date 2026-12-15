@@ -1,0 +1,11 @@
+# titulo: Floci sí evalúa la condición iam:PassedToService
+# Mismo recurso (rol-admin-lab), solo cambia la condición de la política del dev.
+
+$ # Política permite PassRole si PassedToService = ec2  →  pasamos a lambda
+$ aws lambda create-function --function-name prueba-cond --role .../rol-admin-lab ...
+An error occurred (AccessDeniedException) when calling the CreateFunction operation: User is not authorized to perform: iam:PassRole
+
+$ # Política permite PassRole si PassedToService = lambda  →  pasamos a lambda
+$ aws lambda create-function --function-name prueba-cond-ok --role .../rol-admin-lab ...
+prueba-cond-ok	Active
+# La condición decide, no solo el recurso. Floci la aplica como AWS.

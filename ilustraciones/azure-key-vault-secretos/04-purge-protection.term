@@ -1,0 +1,18 @@
+# titulo: Purge protection: la diferencia entre borrar y destruir
+# Dos vaults, misma operación de purga (borrado permanente).
+
+$ # Vault SIN purge protection  (recoveryLevel: Recoverable+Purgeable)
+$ curl -X DELETE ".../secrets/temporal"              # soft-delete
+[HTTP 200]
+$ curl -X DELETE ".../deletedsecrets/temporal"       # PURGAR
+[HTTP 204]
+$ curl ".../deletedsecrets/temporal"                 # ya no existe, sin vuelta atrás
+[HTTP 404]
+
+$ # Vault CON purge protection  (recoveryLevel: Recoverable)
+$ curl -X DELETE ".../secrets/clave-bd"              # soft-delete
+[HTTP 200]
+$ curl -X DELETE ".../deletedsecrets/clave-bd"       # intentar PURGAR
+{ "error": { "message": "The selected elements cannot be purged." } }
+[HTTP 500]
+# Con purge protection, ni un admin ni un atacante pueden destruir el secreto antes del plazo.

@@ -1,0 +1,15 @@
+# titulo: Reglas abiertas (allow read, write: if true): cualquiera entra
+# Cliente anónimo, sin iniciar sesión, por la API REST del emulador.
+
+$ curl -X PATCH ".../documents/notas/n1" -d '{"fields":{"texto":{"stringValue":"hola"}}}'
+{
+  "name": ".../documents/notas/n1",
+  "fields": { "texto": { "stringValue": "hola desde un cliente anonimo" } },
+  "updateTime": "2026-12-15T17:19:57Z"
+}
+[HTTP 200]
+
+$ curl ".../documents/notas/n1"       # leer, también sin token
+{ "fields": { "texto": { "stringValue": "hola desde un cliente anonimo" } } }
+[HTTP 200]
+# Sin autenticación, escribió y leyó. La base está abierta a Internet.

@@ -1,0 +1,11 @@
+# titulo: Modo prueba vencido: la "seguridad" era un reloj
+# Regla: allow read, write: if request.time < timestamp.date(2026, 1, 8);  (ya pasó)
+
+$ curl ".../documents/notas/n1"       # leer, sin token
+{"error":{"code":403,"message":"false for 'get' @ L6","status":"PERMISSION_DENIED"}}
+[HTTP 403]
+
+$ curl -X PATCH ".../documents/notas/n2" -d '{"fields":{"texto":{"stringValue":"tarde"}}}'
+{"error":{"code":403,"message":"false for 'create' @ L6, false for 'update' @ L6","status":"PERMISSION_DENIED"}}
+[HTTP 403]
+# El mismo cliente que antes entraba, ahora no. No cambió el cliente: venció la fecha.

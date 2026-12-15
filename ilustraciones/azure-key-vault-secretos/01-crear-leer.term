@@ -1,0 +1,15 @@
+# titulo: Un secreto fuera del código, en Key Vault
+# Emulador lowkey-vault en https://127.0.0.1:8443 (cert de prueba, -k).
+
+$ curl -X PUT ".../secrets/clave-bd?api-version=7.4" -d '{"value":"S3cr3t0-ficticio-v1"}'
+{
+  "id": ".../secrets/clave-bd/e63ce2e596e144378e81bc5fe261c0a8",
+  "value": "S3cr3t0-ficticio-v1",
+  "attributes": { "enabled": true, "recoveryLevel": "Recoverable", "recoverableDays": 90 }
+}
+[HTTP 200]
+
+$ curl ".../secrets/clave-bd?api-version=7.4"        # leer sin version = la última
+{ "value": "S3cr3t0-ficticio-v1", "id": ".../secrets/clave-bd/e63ce2e5..." }
+[HTTP 200]
+# El secreto vive en el vault, no en un appsettings.json ni en el repo.

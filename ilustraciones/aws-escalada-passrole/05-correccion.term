@@ -1,0 +1,10 @@
+# titulo: Después: PassRole acotado al rol de la app
+# dev-permisos ahora: iam:PassRole SOLO sobre rol-app-lab, con iam:PassedToService=lambda
+$ aws lambda create-function --function-name nueva-escalada \
+    --role arn:aws:iam::000000000000:role/rol-admin-lab --zip-file fileb://fn.zip ...
+An error occurred (AccessDeniedException) when calling the CreateFunction operation: User is not authorized to perform: iam:PassRole
+
+$ aws lambda create-function --function-name app-legitima \
+    --role arn:aws:iam::000000000000:role/rol-app-lab --zip-file fileb://fn.zip ...
+app-legitima	Active
+# No puede pasar el rol admin; el rol legítimo de la app sigue funcionando.

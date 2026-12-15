@@ -1,0 +1,9 @@
+# titulo: Al invocarla, el código corre como admin y crea un usuario
+$ aws lambda invoke --function-name escalada --payload '{}' out.json --query StatusCode --output text
+200
+
+$ cat out.json
+{"ejecuto_como": "arn:aws:sts::000000000000:assumed-role/rol-admin-lab/escalada",
+ "usuario_creado": "intruso",
+ "access_key_id": "AKIAZC2X7A96GP0FQTAP"}
+# dev-lambda nunca tuvo iam:CreateUser. El rol que pasó, sí.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x640"><style>/*BASE*/
+  svg .gcp { stroke: #4c8bf5; } svg .f-gcp { fill: #4c8bf5; }
+</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="588" viewBox="0 0 1152 588" xmlns="http://www.w3.org/2000/svg">
+  <text x="32" y="46" class="titulo">El acceso en Firestore lo deciden las reglas, no el cliente</text>
+  <text x="32" y="72" class="sub">La misma petición pasa o se bloquea según qué reglas estén puestas. Tres modos, tres resultados.</text>
+
+  <!-- Encabezados -->
+  <text x="54" y="118" class="etq f-gris">Reglas puestas</text>
+  <text x="620" y="118" class="etq f-gris">Anónimo</text>
+  <text x="792" y="118" class="etq f-gris">Su propio doc</text>
+  <text x="980" y="118" class="etq f-gris">Doc de otro</text>
+
+  <!-- Fila 1: abiertas -->
+  <rect x="32" y="134" width="552" height="120" rx="12" class="caja" stroke="#f87171"/>
+  <text x="54" y="164" class="t f-mal">Abiertas</text>
+  <text x="54" y="192" class="m">allow read, write:</text>
+  <text x="54" y="214" class="m">  if true;</text>
+  <text x="54" y="240" class="tc f-mal">Todo abierto a Internet</text>
+  <text x="648" y="202" class="t f-gcp" text-anchor="middle">ENTRA</text>
+  <text x="828" y="202" class="t f-gcp" text-anchor="middle">ENTRA</text>
+  <text x="1016" y="202" class="t f-gcp" text-anchor="middle">ENTRA</text>
+
+  <!-- Fila 2: modo prueba vencido -->
+  <rect x="32" y="270" width="552" height="120" rx="12" class="caja" stroke="#7c8493"/>
+  <text x="54" y="300" class="t">Modo prueba (vencido)</text>
+  <text x="54" y="328" class="m">allow read, write:</text>
+  <text x="54" y="350" class="m">  if request.time &lt; date(2026,1,8);</text>
+  <text x="54" y="376" class="tc">Se abrió "por 30 días" y venció</text>
+  <text x="648" y="338" class="t f-gris" text-anchor="middle">403</text>
+  <text x="828" y="338" class="t f-gris" text-anchor="middle">403</text>
+  <text x="1016" y="338" class="t f-gris" text-anchor="middle">403</text>
+
+  <!-- Fila 3: por usuario -->
+  <rect x="32" y="406" width="552" height="140" rx="12" class="caja" stroke="#4c8bf5"/>
+  <text x="54" y="436" class="t f-gcp">Por usuario</text>
+  <text x="54" y="464" class="m">match /usuarios/{uid} {</text>
+  <text x="54" y="486" class="m">  allow read, write:</text>
+  <text x="54" y="508" class="m">    if request.auth.uid == uid; }</text>
+  <text x="54" y="534" class="tc f-gcp">La identidad y la ruta deciden</text>
+  <text x="648" y="482" class="t f-gris" text-anchor="middle">403</text>
+  <text x="828" y="482" class="t f-gcp" text-anchor="middle">ENTRA</text>
+  <text x="1016" y="482" class="t f-gris" text-anchor="middle">403</text>
+
+  <!-- separadores de columnas -->
+  <line x1="600" y1="134" x2="600" y2="546" class="zona"/>
+  <line x1="740" y1="134" x2="740" y2="546" class="zona"/>
+  <line x1="912" y1="134" x2="912" y2="546" class="zona"/>
+</svg>
+</div></body></html>

@@ -1,0 +1,18 @@
+# titulo: Soft-delete: borrar no es perder (se recupera)
+$ curl -X DELETE ".../secrets/clave-bd?api-version=7.4"
+{ "recoveryId": ".../deletedsecrets/clave-bd", "scheduledPurgeDate": "..." }
+[HTTP 200]
+
+$ curl ".../secrets/clave-bd?api-version=7.4"          # el secreto "vivo" ya no está
+[HTTP 404]
+
+$ curl ".../deletedsecrets/clave-bd?api-version=7.4"   # pero está en la papelera
+{ "deletedDate": "...", "scheduledPurgeDate": "..." }
+[HTTP 200]
+
+$ curl -X POST ".../deletedsecrets/clave-bd/recover?api-version=7.4"
+[HTTP 200]
+
+$ curl ".../secrets/clave-bd?api-version=7.4"          # recuperado
+{ "value": "S3cr3t0-ficticio-v2-rotado" }
+# Un borrado accidental (o un atacante) no destruye el secreto: queda recuperable.

@@ -1,0 +1,12 @@
+# titulo: Rotar crea una versión nueva; la vieja SIGUE ahí
+$ curl -X PUT ".../secrets/clave-bd?api-version=7.4" -d '{"value":"S3cr3t0-ficticio-v2-rotado"}'
+{ "id": ".../secrets/clave-bd/01a7d3bc3dd14e7486aeed03ceba9a94", "value": "S3cr3t0-ficticio-v2-rotado" }
+
+$ curl ".../secrets/clave-bd/versions?api-version=7.4"
+total versiones: 2
+ - .../secrets/clave-bd/01a7d3bc3dd14e7486aeed03ceba9a94   (v2, la actual)
+ - .../secrets/clave-bd/e63ce2e596e144378e81bc5fe261c0a8   (v1, la anterior)
+
+$ curl ".../secrets/clave-bd/e63ce2e5...?api-version=7.4"   # leer la v1 por su id
+{ "value": "S3cr3t0-ficticio-v1" }
+# Rotar NO borra la versión anterior: sigue siendo legible. Si se filtró, deshabilítala.

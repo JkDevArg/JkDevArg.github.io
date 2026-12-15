@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x700"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="648" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#f87171"/>
+    </marker>
+    <marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Escalada de privilegios con iam:PassRole</text>
+  <text x="32" y="72" class="sub">Un permiso que parece inofensivo convierte a un usuario limitado en administrador.</text>
+
+  <!-- dev-lambda -->
+  <rect x="32" y="150" width="310" height="210" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="54" y="182" class="etq f-aws">Usuario</text>
+  <text x="54" y="210" class="t">dev-lambda</text>
+  <text x="54" y="238" class="m">lambda:CreateFunction</text>
+  <text x="54" y="260" class="m">lambda:InvokeFunction</text>
+  <text x="54" y="282" class="m">iam:PassRole en "*"</text>
+  <text x="54" y="312" class="tc f-mal">Sin iam:CreateUser</text>
+  <text x="54" y="334" class="tc f-mal">Sin AttachUserPolicy</text>
+
+  <!-- Lambda escalada -->
+  <rect x="430" y="150" width="310" height="210" rx="14" class="caja" stroke="#f87171"/>
+  <text x="452" y="182" class="etq f-mal">Lambda que él crea</text>
+  <text x="452" y="210" class="t">escalada</text>
+  <text x="452" y="238" class="m">Rol de ejecución:</text>
+  <text x="452" y="260" class="m f-mal">rol-admin-lab (admin)</text>
+  <text x="452" y="292" class="tc">Ejecuta como</text>
+  <text x="452" y="314" class="m">assumed-role/rol-admin-lab</text>
+  <text x="452" y="336" class="tc">Hereda TODO el poder del rol</text>
+
+  <!-- IAM resultado -->
+  <rect x="828" y="150" width="292" height="210" rx="14" class="caja" stroke="#f87171"/>
+  <text x="850" y="182" class="etq f-mal">Resultado</text>
+  <text x="850" y="210" class="t">IAM</text>
+  <text x="850" y="242" class="m">+ usuario intruso</text>
+  <text x="850" y="264" class="m">+ access key</text>
+  <text x="850" y="286" class="m">+ política admin (*)</text>
+  <text x="850" y="320" class="tc f-mal">Puerta trasera</text>
+  <text x="850" y="342" class="tc f-mal">persistente</text>
+
+  <!-- flechas -->
+  <path d="M342 230 H430" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="386" y="222" class="m f-mal" text-anchor="middle">①</text>
+  <path d="M740 230 H828" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="784" y="222" class="m f-mal" text-anchor="middle">③</text>
+
+  <!-- pasos -->
+  <text x="54" y="398" class="tc"><tspan class="f-mal">①</tspan> Crea la función y le pasa rol-admin-lab (PassRole en "*" lo permite).   <tspan class="f-mal">②</tspan> La invoca.   <tspan class="f-mal">③</tspan> La función, ya como admin, crea al usuario intruso.</text>
+
+  <!-- baranda -->
+  <rect x="32" y="430" width="1088" height="180" rx="16" fill="#0f1a14" stroke="#1f5135"/>
+  <text x="54" y="464" class="etq f-bien">La baranda: PassRole acotado</text>
+  <text x="54" y="498" class="t">El permiso deja de ser "cualquier rol" y pasa a ser "solo el rol de la app".</text>
+  <text x="54" y="536" class="m">iam:PassRole · Resource: arn:aws:iam::000000000000:role/rol-app-lab</text>
+  <text x="54" y="562" class="m">Condition: StringEquals { iam:PassedToService: lambda.amazonaws.com }</text>
+  <text x="54" y="594" class="tc f-bien">Pasar rol-admin-lab → AccessDenied.  Pasar rol-app-lab → permitido.  (Floci evalúa recurso y condición.)</text>
+</svg>
+</div></body></html>
