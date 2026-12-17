@@ -4,7 +4,6 @@ description: "Le das a un proveedor SaaS un rol en tu cuenta y, sin ExternalId, 
 date: 2026-12-16
 cloud: aws
 tags: [IAM, STS, AssumeRole, Confused deputy, Terceros]
-draft: true
 ---
 
 Casi todas las herramientas SaaS que conectas a tu cuenta —monitoreo, backups, control de costos, un escáner de postura (CSPM)— te piden lo mismo: "créame un rol que yo pueda asumir". Es el patrón correcto, mucho mejor que entregarles una llave de acceso que nunca caduca. Pero ese rol trae una decisión escondida en su *política de confianza*: **quién** puede ponérselo. Y una omisión diminuta ahí convierte el rol en una puerta para el atacante de otra persona.

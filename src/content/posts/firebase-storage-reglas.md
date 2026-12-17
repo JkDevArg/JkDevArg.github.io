@@ -4,7 +4,6 @@ description: "Los archivos de tus usuarios en Firebase Storage se protegen con r
 date: 2026-12-17
 cloud: gcp
 tags: [GCP, Firebase, Storage, Security Rules, Autenticación]
-draft: true
 ---
 
 En la [nota de Firestore](/blog/firestore-reglas-modo-prueba/) vimos cómo el "modo prueba" deja tu base de datos abierta a Internet. Firebase tiene un gemelo para **archivos** —avatares, PDFs, lo que suben tus usuarios— que casi nadie mira con el mismo cuidado: **Firebase Storage**. Y comparte el mismo motor de reglas, con el mismo riesgo y una trampa extra que engaña hasta a quien "ya puso seguridad".
