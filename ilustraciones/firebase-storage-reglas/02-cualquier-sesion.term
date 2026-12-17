@@ -1,0 +1,15 @@
+# titulo: "Basta con iniciar sesión": cualquiera lee los archivos de otro
+# Regla: match /{allPaths=**} { allow read, write: if request.auth != null; }
+$ # (A) anónimo lee el archivo de Ana (sin token)
+$ curl '.../o/usuarios%2F$UID_ANA%2Fperfil.txt?alt=media'
+{"error":{"code":403,"message":"Permission denied. No READ permission."}}   [HTTP 403]
+
+$ # (B) Beto, OTRA sesión cualquiera, lee el archivo de Ana
+$ curl '.../perfil.txt?alt=media' -H 'Authorization: Bearer $TOK_BETO'
+CV de Ana   [HTTP 200]
+
+$ # (C) Beto hasta PISA el archivo de Ana
+$ curl -X POST '.../o?name=usuarios/$UID_ANA/perfil.txt' \
+    -H 'Authorization: Bearer $TOK_BETO' --data 'pisado por Beto'
+{"name":"usuarios/$UID_ANA/perfil.txt", ...}   [HTTP 200]
+# Pedir "solo que inicien sesión" no protege a nadie de los demás usuarios.

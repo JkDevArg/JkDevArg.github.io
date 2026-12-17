@@ -1,0 +1,19 @@
+# titulo: El montaje: un proveedor (diputado) y el rol que asumirá
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::000000000000:root
+
+# 1) Usuario que representa al proveedor SaaS: el "diputado"
+$ aws iam create-user --user-name proveedor-observa --query User.Arn --output text
+arn:aws:iam::000000000000:user/proveedor-observa
+
+# 2) Rol que el proveedor asumirá — trust SIN ExternalId
+$ aws iam create-role --role-name rol-lectura-observa \
+    --assume-role-policy-document file://trust-v1.json --query Role.Arn --output text
+arn:aws:iam::000000000000:role/rol-lectura-observa
+
+# 3) El proveedor recibe permiso para asumir, y sus llaves
+$ aws iam put-user-policy --user-name proveedor-observa \
+    --policy-name permite-assume --policy-document file://assume.json
+$ aws iam create-access-key --user-name proveedor-observa \
+    --query AccessKey.AccessKeyId --output text
+AKIA62X5C6MQF6NB3EP7

@@ -1,0 +1,10 @@
+# titulo: Sin ExternalId: el proveedor (y quien lo dirija) entra
+$ aws sts get-caller-identity --query Arn --output text   # ahora soy el proveedor
+arn:aws:iam::000000000000:user/proveedor-observa
+
+$ aws sts assume-role \
+    --role-arn arn:aws:iam::000000000000:role/rol-lectura-observa \
+    --role-session-name observa-trabajo \
+    --query AssumedRoleUser.Arn --output text
+arn:aws:sts::000000000000:assumed-role/rol-lectura-observa/observa-trabajo
+→ PERMITIDO: el rol confía en el proveedor y punto. Nada ata la petición a un cliente concreto.

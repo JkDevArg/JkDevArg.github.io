@@ -1,0 +1,19 @@
+# titulo: Por usuario: la identidad y la ruta deciden
+# Regla: match /usuarios/{uid}/{archivo=**} { allow read, write: if request.auth.uid == uid; }
+$ # (A) anónimo escribe en la carpeta de Ana (sin token)
+$ curl -X POST '.../o?name=usuarios/$UID_ANA/perfil.txt' --data 'soy anonimo'
+{"error":{"code":403,"message":"Permission denied. No WRITE permission."}}   [HTTP 403]
+
+$ # (B) Ana, con su token, escribe en SU carpeta
+$ curl -X POST '.../o?name=usuarios/$UID_ANA/perfil.txt' \
+    -H 'Authorization: Bearer $TOK_ANA' --data 'CV de Ana'
+{"name":"usuarios/$UID_ANA/perfil.txt","size":"9", ...}   [HTTP 200]
+
+$ # (C) Beto intenta leer el archivo de Ana
+$ curl '.../perfil.txt?alt=media' -H 'Authorization: Bearer $TOK_BETO'
+{"error":{"code":403,"message":"Permission denied. No READ permission."}}   [HTTP 403]
+
+$ # (D) Ana lee su propio archivo
+$ curl '.../perfil.txt?alt=media' -H 'Authorization: Bearer $TOK_ANA'
+CV de Ana   [HTTP 200]
+# Solo el dueño (request.auth.uid == uid) entra a su carpeta.

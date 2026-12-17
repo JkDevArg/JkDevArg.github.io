@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x700"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="648" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">El "confused deputy": un proveedor con acceso se vuelve la puerta de un atacante</text>
+  <text x="32" y="72" class="sub">Sin ExternalId, el rol solo comprueba "es el proveedor", no "para qué cliente".</text>
+
+  <!-- Atacante -->
+  <rect x="32" y="150" width="310" height="210" rx="14" class="caja" stroke="#f87171"/>
+  <text x="54" y="182" class="etq f-mal">Otro cliente del proveedor</text>
+  <text x="54" y="210" class="t">Atacante</text>
+  <text x="54" y="240" class="m">Usa el mismo SaaS</text>
+  <text x="54" y="262" class="m">Le pide: "opera sobre</text>
+  <text x="54" y="284" class="m">la cuenta 000000000000"</text>
+  <text x="54" y="320" class="tc f-mal">Apunta al rol de OTRA cuenta</text>
+
+  <!-- Proveedor (diputado) -->
+  <rect x="430" y="150" width="310" height="210" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="452" y="182" class="etq f-aws">Proveedor SaaS (diputado)</text>
+  <text x="452" y="210" class="t">proveedor-observa</text>
+  <text x="452" y="240" class="m">Asume roles de sus</text>
+  <text x="452" y="262" class="m">clientes para operar</text>
+  <text x="452" y="298" class="tc">Hace lo que le piden:</text>
+  <text x="452" y="320" class="tc">asume el rol indicado</text>
+
+  <!-- Tu cuenta / rol -->
+  <rect x="828" y="150" width="292" height="210" rx="14" class="caja" stroke="#f87171"/>
+  <text x="850" y="182" class="etq f-mal">Tu cuenta</text>
+  <text x="850" y="210" class="t">rol-lectura-observa</text>
+  <text x="850" y="240" class="m">Trust: confía en</text>
+  <text x="850" y="262" class="m">el proveedor</text>
+  <text x="850" y="284" class="m f-mal">sin ExternalId</text>
+  <text x="850" y="320" class="tc f-mal">No distingue cliente</text>
+  <text x="850" y="342" class="tc f-mal">→ el atacante entra</text>
+
+  <!-- flechas -->
+  <path d="M342 250 H430" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="386" y="242" class="m f-mal" text-anchor="middle">&#9312;</text>
+  <path d="M740 250 H828" class="flecha mal" marker-end="url(#pm)"/>
+  <text x="784" y="242" class="m f-mal" text-anchor="middle">&#9313;</text>
+
+  <!-- pasos -->
+  <text x="54" y="398" class="tc"><tspan class="f-mal">&#9312;</tspan> El atacante, cliente del mismo proveedor, pide operar sobre tu cuenta.   <tspan class="f-mal">&#9313;</tspan> El proveedor asume el rol que le indican. El trust solo mira "es el proveedor" &#8594; entra.</text>
+
+  <!-- baranda -->
+  <rect x="32" y="430" width="1088" height="180" rx="16" fill="#0f1a14" stroke="#1f5135"/>
+  <text x="54" y="464" class="etq f-bien">La baranda: ExternalId</text>
+  <text x="54" y="498" class="t">El trust exige un identificador único que solo tú configuraste en el proveedor.</text>
+  <text x="54" y="536" class="m">Condition: StringEquals { sts:ExternalId: "cliente-7f3a9c2e" }</text>
+  <text x="54" y="574" class="tc f-bien">El atacante solo controla SU configuración del proveedor &#8594; solo puede enviar SU id &#8594; AccessDenied sobre tu rol.</text>
+</svg>
+</div></body></html>

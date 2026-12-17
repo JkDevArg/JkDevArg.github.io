@@ -1,0 +1,10 @@
+# titulo: Modo prueba (if true): cualquiera sube y descarga
+# Regla: match /{allPaths=**} { allow read, write: if true; }
+$ # subir un archivo SIN autenticar
+$ curl -X POST '.../v0/b/demo-lab.appspot.com/o?name=publico/hola.txt' --data 'hola mundo'
+{"name":"publico/hola.txt","bucket":"demo-lab.appspot.com","size":"10", ...}   [HTTP 200]
+
+$ # descargar ese archivo SIN autenticar
+$ curl '.../o/publico%2Fhola.txt?alt=media'
+hola mundo   [HTTP 200]
+# Sin token, con solo la URL del proyecto: cualquiera sube y baja lo que quiera.

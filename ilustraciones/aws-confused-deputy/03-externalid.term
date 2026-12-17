@@ -1,0 +1,18 @@
+# titulo: Con ExternalId: solo entra quien trae el id correcto
+# El dueño de la cuenta acota el trust: exige sts:ExternalId = "cliente-7f3a9c2e"
+$ aws iam update-assume-role-policy --role-name rol-lectura-observa \
+    --policy-document file://trust-v2.json
+
+# Ahora, como el proveedor, los tres intentos:
+$ aws sts assume-role ... --role-session-name observa-trabajo
+#   (A) sin external-id
+An error occurred (AccessDenied) when calling the AssumeRole operation: User: arn:aws:iam::000000000000:user/proveedor-observa is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::000000000000:role/rol-lectura-observa
+
+$ aws sts assume-role ... --external-id cliente-OTRO
+#   (B) un external-id que NO es el tuyo (otro cliente / adivinado)
+An error occurred (AccessDenied) when calling the AssumeRole operation: User: arn:aws:iam::000000000000:user/proveedor-observa is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::000000000000:role/rol-lectura-observa
+
+$ aws sts assume-role ... --external-id cliente-7f3a9c2e
+#   (C) el id que SOLO tú configuraste en el proveedor
+arn:aws:sts::000000000000:assumed-role/rol-lectura-observa/observa-trabajo
+→ PERMITIDO: solo la petición que trae tu ExternalId entra.
