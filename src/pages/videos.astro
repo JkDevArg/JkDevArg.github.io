@@ -1,0 +1,156 @@
+---
+// Pagina "Videos": videos de YouTube (en diferido) y los canales de directo.
+// Los videos salen de src/content/videos/. Los canales en vivo, de STREAMS en
+// site.config.ts. Sin iframes ni miniaturas de terceros: cada tarjeta enlaza a
+// YouTube y no carga nada externo hasta que el visitante hace clic.
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getVideos, youtubeWatch, formatDate, isoDate, postUrl } from '../lib/posts';
+import { SITE, STREAMS, CLOUDS } from '../site.config';
+
+const videos = await getVideos();
+// Enlaza el articulo relacionado solo si esta publicado (borradores no en build).
+const posts = await Promise.all(
+  videos.map(async (v) => {
+    const p = v.data.post ? await getEntry('posts', v.data.post) : undefined;
+    return p && (import.meta.env.DEV || !p.data.draft) ? p : undefined;
+  }),
+);
+---
+
+<BaseLayout
+  title="Videos"
+  description={`Videos y directos de ${SITE.author}: laboratorios de seguridad en la nube paso a paso, en diferido y en vivo.`}
+  breadcrumbs={[{ name: 'Videos', path: '/videos/' }]}
+>
+  <section class="container page-head">
+    <p class="eyebrow">Videos</p>
+    <h1>Videos y directos</h1>
+    <p>Los mismos laboratorios del blog, pero viéndolos correr. En diferido por YouTube y en vivo cuando toca romper algo en directo.</p>
+  </section>
+
+  {STREAMS.length > 0 && (
+    <section class="container block">
+      <h2 class="section-title">En vivo</h2>
+      <p class="muted">Cuando transmito, es por aquí:</p>
+      <ul role="list" class="streams">
+        {STREAMS.map((s) => (
+          <li>
+            <a class="stream" data-platform={s.platform} href={s.href} rel="noopener" target="_blank">
+              <span class="live-dot" aria-hidden="true"></span>{s.label}<span class="ext" aria-hidden="true"> ↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="container block">
+    {STREAMS.length > 0 && <h2 class="section-title">Videos</h2>}
+    {videos.length === 0 ? (
+      <p class="empty">
+        Estoy preparando los primeros videos. Mientras tanto, cada laboratorio está escrito paso a paso en el <a href="/blog/">blog</a>.
+        {STREAMS.length === 0 && ' Pronto también en directo.'}
+      </p>
+    ) : (
+      <ol role="list" class="videos">
+        {videos.map((v, i) => {
+          const post = posts[i];
+          const cloud = v.data.cloud ? CLOUDS[v.data.cloud as keyof typeof CLOUDS] : undefined;
+          const url = youtubeWatch(v.data.youtube);
+          return (
+            <li class="card" data-cloud={v.data.cloud}>
+              <a class="thumb" href={url} rel="noopener" target="_blank" aria-label={`Ver "${v.data.title}" en YouTube`}>
+                {v.data.cover ? (
+                  <Image src={v.data.cover} alt="" widths={[360, 720]} sizes="(max-width: 560px) 100vw, 360px" />
+                ) : (
+                  <span class="ph" aria-hidden="true"></span>
+                )}
+                <span class="play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+                {v.data.duration && <span class="dur mono">{v.data.duration}</span>}
+              </a>
+              <div class="meta">
+                {cloud && <span class="badge">{cloud.label}</span>}
+                <h3><a href={url} rel="noopener" target="_blank">{v.data.title}</a></h3>
+                {v.data.description && <p class="muted">{v.data.description}</p>}
+                <p class="row">
+                  <time class="mono" datetime={isoDate(v.data.date)}>{formatDate(v.data.date)}</time>
+                  {post && <a class="link" href={postUrl(post)}>Artículo</a>}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .block { margin-top: clamp(28px, 5vw, 44px); }
+  .section-title { font-size: 1.15rem; font-weight: 650; }
+  .muted { color: var(--text-muted); }
+  .empty { max-width: var(--narrow); font-size: 1.05rem; color: var(--text-muted); }
+
+  .streams { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; margin-top: 0.9rem; }
+  .stream {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    padding: 0.5rem 0.95rem; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg-elev); text-decoration: none; font-weight: 550; font-size: 0.95rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .stream:hover { border-color: var(--p); color: var(--p); }
+  .stream .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--p, var(--accent)); }
+  .stream .ext { color: var(--text-dim); }
+  .stream[data-platform='youtube'] { --p: #ff0033; }
+  .stream[data-platform='twitch'] { --p: #9146ff; }
+  .stream[data-platform='kick'] { --p: #53fc18; }
+
+  .videos {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.5rem 1.4rem; margin-top: 1.2rem;
+  }
+  .card { display: flex; flex-direction: column; min-width: 0; }
+
+  .thumb {
+    position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .ph {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--accent)) 28%, var(--bg-elev)), var(--bg-elev));
+  }
+  .play {
+    position: absolute; inset: 0; margin: auto; width: 56px; height: 56px;
+    display: grid; place-items: center; border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    border: 1px solid var(--border-strong);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .play svg { width: 26px; height: 26px; fill: var(--text); }
+  .thumb:hover .play { background: var(--c, var(--accent)); border-color: transparent; }
+  .thumb:hover .play svg { fill: #fff; }
+  .dur {
+    position: absolute; right: 8px; bottom: 8px; padding: 0.12rem 0.42rem;
+    border-radius: 6px; background: rgb(0 0 0 / 0.78); color: #fff; font-size: 0.78rem;
+  }
+
+  .meta { padding: 0.8rem 0.15rem 0; display: flex; flex-direction: column; gap: 0.32rem; }
+  .badge {
+    align-self: flex-start; font: 600 0.72rem/1 var(--ff-mono);
+    letter-spacing: 0.05em; text-transform: uppercase; color: var(--c, var(--accent));
+  }
+  .meta h3 { font-size: 1.05rem; font-weight: 640; line-height: 1.35; }
+  .meta h3 a { text-decoration: none; }
+  .meta h3 a:hover { color: var(--c, var(--accent)); }
+  .meta .muted { font-size: 0.95rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin-top: 0.15rem; font-size: 0.9rem; }
+  .row time { color: var(--text-dim); }
+  .link { color: var(--accent); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+</style>

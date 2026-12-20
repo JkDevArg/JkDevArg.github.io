@@ -30,6 +30,7 @@ export const CLOUD_KEYS = Object.keys(CLOUDS) as CloudKey[];
 
 export const NAV = [
   { label: 'Blog', href: '/blog/' },
+  { label: 'Videos', href: '/videos/' },
   { label: 'Charlas', href: '/charlas/' },
   { label: 'Sobre mí', href: '/sobre-mi/' },
 ] as const;
@@ -38,5 +39,17 @@ export const NAV = [
 // Anade aqui tu LinkedIn personal cuando quieras.
 export const SOCIAL = [
   { label: 'GitHub', href: 'https://github.com/JkDevArg', sameAs: true },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/joaquincenturion/', sameAs: true },
+  { label: 'YouTube', href: 'https://www.youtube.com/@Ciberseguridadparatodos-z6d', sameAs: true },
   { label: 'HackL4bs', href: 'https://hackl4bs.com/', sameAs: false },
 ] as const;
+
+// Canales donde haces directos (en vivo). Pon tu usuario y descomenta los que
+// uses; se muestran en /videos/. Si la lista queda vacía, esa sección no
+// aparece. platform: 'youtube' | 'twitch' | 'kick'.
+export const STREAMS: { platform: 'youtube' | 'twitch' | 'kick'; label: string; href: string }[] = [
+  { platform: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@Ciberseguridadparatodos-z6d' },
+  // Añade tus otros canales cuando los uses:
+  // { platform: 'twitch', label: 'Twitch', href: 'https://www.twitch.tv/TU-CANAL' },
+  // { platform: 'kick', label: 'Kick', href: 'https://kick.com/TU-CANAL' },
+];

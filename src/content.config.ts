@@ -38,4 +38,23 @@ const talks = defineCollection({
   }),
 });
 
-export const collections = { posts, talks };
+// Un video = un archivo .md en src/content/videos/. Pensado para videos de
+// YouTube; el cuerpo del .md son las notas (comandos, enlaces, pasos).
+const videos = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/videos' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string().max(200).optional(),
+      date: z.coerce.date(),
+      youtube: z.string(), // URL (youtu.be/ID, watch?v=ID) o el ID de 11 caracteres
+      duration: z.string().optional(), // "12:34"
+      cloud: z.enum(CLOUD_KEYS as [string, ...string[]]).optional(),
+      tags: z.array(z.string()).default([]),
+      draft: z.boolean().default(false), // true = solo se ve en `npm run dev`
+      cover: image().optional(), // miniatura propia; si falta, se usa un marcador
+      post: z.string().optional(), // id de un articulo relacionado
+    }),
+});
+
+export const collections = { posts, talks, videos };
