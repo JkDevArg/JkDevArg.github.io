@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import CloudBadge from './CloudBadge.astro';
 import { formatDate, isoDate, postUrl, readingTime, tagUrl, type Post } from '../lib/posts';
-import { CLOUDS, type CloudKey } from '../site.config';
 
 export interface Props {
   post: Post;
@@ -11,60 +10,53 @@ export interface Props {
 const { post, headingLevel = 'h2' } = Astro.props;
 const { title, description, date, cloud, tags, draft, cover } = post.data;
 const minutes = readingTime(post.body);
-const cloudLabel = CLOUDS[cloud as CloudKey].label;
+const url = postUrl(post);
+// Portada: la imagen propia del post si la define; si no, su imagen de vista
+// previa (OG), que existe para cada artículo (public/og/<slug>.jpg).
+const ogSrc = `/og/${post.id}.jpg`;
 ---
 
-{/* El envoltorio es el contenedor de consulta: la tarjeta cambia a horizontal
-    según su propio ancho (apilada en la rejilla estrecha, lado a lado en la lista ancha). */}
-<div class="card-ct">
-  <article class="card" data-cloud={cloud}>
-    <div class="cover" aria-hidden="true">
-      {cover ? (
-        <Image class="cover-img" src={cover} alt="" widths={[220, 440, 760]} sizes="(max-width: 519px) 100vw, 200px" />
-      ) : (
-        <>
-          <svg class="glyph" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2 4 5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V5l-8-3Z" />
-            <path d="M12 4.2 6 6.4v4.6c0 3.9 2.5 6.8 6 8 3.5-1.2 6-4.1 6-8V6.4l-6-2.2Z" fill="var(--bg-elev)" />
-            <path d="M10.6 12.3 9.2 10.9l-1.1 1.1 2.5 2.5 4.3-4.3-1.1-1.1-3.2 3.2Z" />
-          </svg>
-          <span class="cover-label">{cloudLabel}</span>
-        </>
-      )}
+<article class="card" data-cloud={cloud}>
+  <div class="cover" aria-hidden="true">
+    {cover ? (
+      <Image class="cover-img" src={cover} alt="" widths={[360, 720]} sizes="(max-width: 700px) 100vw, 360px" />
+    ) : (
+      <img class="cover-img" src={ogSrc} alt="" loading="lazy" decoding="async" width="1200" height="630" />
+    )}
+  </div>
+
+  <div class="body">
+    <div class="meta">
+      <CloudBadge cloud={cloud} link />
+      <span class="when">
+        <time datetime={isoDate(date)}>{formatDate(date, 'short')}</time> · {minutes} min<span class="sr-only"> de lectura</span>
+      </span>
+      {draft && <span class="draft">borrador</span>}
     </div>
 
-    <div class="body">
-      <div class="meta">
-        <CloudBadge cloud={cloud} link />
-        <span class="when">
-          <time datetime={isoDate(date)}>{formatDate(date, 'short')}</time> · {minutes} min<span class="sr-only"> de lectura</span>
-        </span>
-        {draft && <span class="draft">borrador</span>}
-      </div>
+    <p class="desc">{description}</p>
 
-      {headingLevel === 'h2' ? (
-        <h2 class="title"><a href={postUrl(post)}>{title}</a></h2>
-      ) : (
-        <h3 class="title"><a href={postUrl(post)}>{title}</a></h3>
-      )}
-      <p class="desc">{description}</p>
+    {tags.length > 0 && (
+      <ul role="list" class="tags" aria-label="Etiquetas">
+        {tags.map((t) => <li><a href={tagUrl(t)}>#{t}</a></li>)}
+      </ul>
+    )}
+  </div>
 
-      {tags.length > 0 && (
-        <ul role="list" class="tags" aria-label="Etiquetas">
-          {tags.map((t) => <li><a href={tagUrl(t)}>#{t}</a></li>)}
-        </ul>
-      )}
-    </div>
-  </article>
-</div>
+  {/* El título vive en la portada (imagen OG). Aquí va solo como encabezado
+      accesible + enlace que cubre toda la tarjeta (para lectores de pantalla y SEO). */}
+  {headingLevel === 'h2' ? (
+    <h2 class="hd"><a class="hd-link" href={url}><span class="sr-only">{title}</span></a></h2>
+  ) : (
+    <h3 class="hd"><a class="hd-link" href={url}><span class="sr-only">{title}</span></a></h3>
+  )}
+</article>
 
 <style>
-  .card-ct { container-type: inline-size; display: grid; }
-
   .card {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr; /* apilada por defecto (rejilla estrecha) */
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -73,60 +65,33 @@ const cloudLabel = CLOUDS[cloud as CloudKey].label;
   }
   .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
 
-  /* Portada por categoría: degradado con el color de la nube + escudo + etiqueta. */
+  /* Portada del artículo (imagen de vista previa / OG). */
   .cover {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 116px;
-    padding: 1rem;
-    overflow: hidden;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 26%, var(--bg-elev)), var(--bg-elev) 74%);
+    aspect-ratio: 1200 / 630;
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
+    overflow: hidden;
   }
-  .cover .glyph {
-    position: absolute;
-    right: -16px;
-    bottom: -20px;
-    width: 120px;
-    height: 120px;
-    color: var(--c);
-    opacity: 0.22;
-  }
-  .cover-label {
-    position: relative;
-    font: 700 1.05rem/1 var(--ff-mono);
-    letter-spacing: 0.02em;
-    color: var(--c);
-    text-align: center;
-  }
-  .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s var(--ease); }
+  .card:hover .cover-img { transform: scale(1.02); }
 
-  .body { padding: 20px 22px; min-width: 0; }
+  .body { padding: 16px 20px 20px; }
 
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; font: 0.82rem/1.4 var(--ff-mono); color: var(--text-dim); }
   .when { white-space: nowrap; }
   .draft { padding: 0.1rem 0.45rem; border-radius: 6px; background: rgb(245 158 11 / 0.15); color: #d97706; }
 
-  .title { margin-top: 0.7rem; font-size: 1.28rem; font-weight: 700; line-height: 1.3; }
-  .title a { text-decoration: none; }
-  .title a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .title a:focus-visible { outline: none; }
-  .card:has(.title a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .desc { margin-top: 0.1rem; color: var(--text-muted); font-size: 0.96rem; line-height: 1.6; }
 
-  .desc { margin-top: 0.5rem; color: var(--text-muted); font-size: 0.98rem; line-height: 1.6; }
-
-  .tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; margin-top: 0.9rem; }
+  .tags { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; margin-top: 0.85rem; }
   .tags a { font: 0.8rem/1.4 var(--ff-mono); color: var(--text-dim); text-decoration: none; }
   .tags a:hover { color: var(--accent); }
 
-  /* La etiqueta-enlace de la nube queda por encima del enlace que cubre la tarjeta. */
-  .meta :global(.badge) { position: relative; z-index: 1; }
+  /* Encabezado accesible (oculto) + enlace que cubre toda la tarjeta. */
+  .hd { margin: 0; }
+  .hd-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .hd-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 
-  /* Tarjeta ancha (lista del blog): portada a la izquierda, texto a la derecha. */
-  @container (min-width: 520px) {
-    .card { grid-template-columns: 188px 1fr; align-items: stretch; }
-    .cover { min-height: 100%; border-bottom: none; border-right: 1px solid var(--border); }
-    .cover .glyph { right: -12px; bottom: -16px; width: 110px; height: 110px; }
-  }
+  /* La etiqueta-enlace de la nube queda por encima del enlace que cubre la tarjeta. */
+  .meta :global(.badge) { position: relative; z-index: 2; }
 </style>

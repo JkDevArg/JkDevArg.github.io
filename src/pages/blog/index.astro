@@ -40,5 +40,6 @@ const withPosts = CLOUD_KEYS.filter((k) => posts.some((p) => p.data.cloud === k)
 
 <style>
   .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 1.4rem; font-size: 0.92rem; }
-  .posts { display: grid; gap: 16px; max-width: var(--narrow); }
+  .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+  .posts li { display: grid; }
 </style>
