@@ -1,0 +1,9 @@
+# titulo: Tu primer documento en Firestore (emulador)
+$ curl -X POST \
+    ".../demo-lab/databases/(default)/documents/notas?documentId=n1" \
+    -H "Content-Type: application/json" \
+    -d '{"fields":{"texto":{"stringValue":"hola lab"}}}'
+[HTTP 200]
+name:  notas/n1
+texto: hola lab
+# Reglas en "if true": la escritura pasa. El documento vive solo en el emulador.

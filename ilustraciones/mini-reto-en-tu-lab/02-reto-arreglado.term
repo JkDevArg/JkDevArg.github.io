@@ -1,0 +1,5 @@
+# titulo: El arreglo: compara el uid del token con el de la nota
+# Regla corregida:  allow read: if request.auth != null && request.auth.uid == uid;
+$ curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer <idToken>" .../notas/admin
+403
+# Mismo usuario, misma nota ajena: ahora 403. Una condicion de mas lo cambia todo.

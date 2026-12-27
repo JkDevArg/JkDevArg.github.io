@@ -1,0 +1,9 @@
+# titulo: CON enforcement de IAM: la misma orden se deniega
+$ aws iam attach-user-policy --user-name dev-limitado \
+    --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+An error occurred (AccessDenied) when calling the AttachUserPolicy operation:
+User: arn:aws:iam::000000000000:user/dev-limitado is not authorized to
+perform: iam:AttachUserPolicy on resource:
+arn:aws:iam::000000000000:user/dev-limitado because no identity-based
+policy allows the iam:AttachUserPolicy action
+# Mismo comando, enforcement activado. Esta es la demo que no miente.

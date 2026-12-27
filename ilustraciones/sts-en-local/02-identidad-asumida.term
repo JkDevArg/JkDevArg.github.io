@@ -1,0 +1,5 @@
+# titulo: Ya operas como el rol, no como tu usuario
+$ export AWS_ACCESS_KEY_ID=ASIA...  AWS_SECRET_ACCESS_KEY=...  AWS_SESSION_TOKEN=...
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:sts::000000000000:assumed-role/lab-lectura/demo
+# Fijate en "assumed-role": ya no eres root, eres la sesion demo del rol lab-lectura.

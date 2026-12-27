@@ -4,7 +4,6 @@ description: "Sembrar datos, resetear entre demos, saltar las reglas para prepar
 date: 2026-12-19
 cloud: gcp
 tags: [GCP, Firebase, Firestore, Emuladores, Laboratorio]
-draft: true
 ---
 
 El emulador de Firebase no es solo "Firestore apagado de Internet". Trae una caja de herramientas pensada justo para lo que hacemos en un lab: montar un escenario, romperlo, dejarlo como estaba y repetir. Aquí van cinco trucos que uso en cada demo y que casi nadie descubre al principio.
@@ -29,7 +28,9 @@ Y la próxima vez, arranca desde esa semilla y vuelve a guardar al salir:
 firebase emulators:start --project demo-lab --import=./semilla --export-on-exit
 ```
 
-> 📸 **Captura `01-import-export`** — corre el `export` con datos ya cargados y luego el `start --import`, y guarda la salida (el aviso de *Importing data* al arrancar) en `ilustraciones/trucos-emulador-firebase/01-import-export.term`. Reemplaza esta línea por la imagen (`../../assets/blog/trucos-emulador-firebase/01-import-export.png`) con un pie como: *El escenario de la clase queda guardado; el emulador lo carga al arrancar.*
+![Exportación del estado del emulador a la carpeta semilla-demo, con auth_export, firestore_export y storage_export](../../assets/blog/trucos-emulador-firebase/01-import-export.png)
+
+*El estado de la clase queda exportado en `semilla-demo/`; con `--import` vuelves a él al arrancar.*
 
 Ahora tu demo arranca siempre igual, con los datos exactos que preparaste. Versiona esa carpeta `semilla/` junto al repo del lab y cualquiera reproduce tu escenario.
 
@@ -39,13 +40,15 @@ Cuando una demo termina y la siguiente necesita la base limpia, no hace falta ap
 
 ```bash
 # Borra TODOS los documentos de Firestore
-curl -X DELETE 'http://127.0.0.1:8080/emulator/v1/projects/demo-lab/databases/(default)/documents'
+curl -X DELETE 'http://127.0.0.1:8085/emulator/v1/projects/demo-lab/databases/(default)/documents'
 
 # Borra TODAS las cuentas del emulador de Auth
 curl -X DELETE 'http://127.0.0.1:9099/emulator/v1/projects/demo-lab/accounts'
 ```
 
-> 📸 **Captura `02-reset`** — con datos cargados, corre los dos `DELETE` y una lectura antes/después para mostrar la base vacía. Guárdalo en `ilustraciones/trucos-emulador-firebase/02-reset.term`. Reemplaza esta línea por la imagen (`../../assets/blog/trucos-emulador-firebase/02-reset.png`) con un pie como: *Un comando y la base queda como recién creada: ideal entre dos demos.*
+![Reset del emulador: la base pasa de 2 usuarios a 0 tras los DELETE de Firestore y Auth](../../assets/blog/trucos-emulador-firebase/02-reset.png)
+
+*Un comando y la base queda como recién creada: ideal entre dos demos.*
 
 Átalo a un alias o a un botón de tu script y tendrás un "reset" instantáneo entre ejercicios.
 
@@ -56,12 +59,14 @@ Aquí está el truco que más tiempo ahorra. Si tus reglas están **cerradas** (
 ```bash
 curl -X POST \
   -H 'Authorization: Bearer owner' \
-  'http://127.0.0.1:8080/v1/projects/demo-lab/databases/(default)/documents/usuarios?documentId=ana' \
+  'http://127.0.0.1:8085/v1/projects/demo-lab/databases/(default)/documents/usuarios?documentId=ana' \
   -H 'Content-Type: application/json' \
   -d '{"fields":{"nombre":{"stringValue":"Ana"}}}'
 ```
 
-> 📸 **Captura `03-admin-bypass`** — con reglas cerradas (`if false`), muestra un `curl` normal rebotando con `403` y el mismo `curl` con `Authorization: Bearer owner` escribiendo con `200`. Guárdalo en `ilustraciones/trucos-emulador-firebase/03-admin-bypass.term`. Reemplaza esta línea por la imagen (`../../assets/blog/trucos-emulador-firebase/03-admin-bypass.png`) con un pie como: *El cliente anónimo no entra; el token `owner` siembra el dato como administrador, sin tocar las reglas.*
+![Con reglas cerradas, el curl sin token recibe PERMISSION_DENIED y el curl con Bearer owner escribe con HTTP 200](../../assets/blog/trucos-emulador-firebase/03-admin-bypass.png)
+
+*El cliente anónimo no entra; el token `owner` siembra el dato como administrador, sin tocar las reglas.*
 
 Así preparas el estado inicial (los documentos "víctima") con las reglas ya puestas, y luego atacas con un cliente normal. Es la diferencia entre montar el escenario *con* seguridad y tener que abrir todo para cargar datos.
 
@@ -76,7 +81,9 @@ curl -X POST \
   -d '{"email":"ana@demo.test","password":"lab12345","returnSecureToken":true}'
 ```
 
-> 📸 **Captura `04-usuario-auth`** — corre el `signUp` y guarda la respuesta (con `localId` y `idToken`) en `ilustraciones/trucos-emulador-firebase/04-usuario-auth.term`. Reemplaza esta línea por la imagen (`../../assets/blog/trucos-emulador-firebase/04-usuario-auth.png`) con un pie como: *Un usuario de prueba con su token, sin enviar un solo correo.*
+![Respuesta del emulador de Auth al signUp: localId e idToken para ana@demo.test, sin enviar correos](../../assets/blog/trucos-emulador-firebase/04-usuario-auth.png)
+
+*Un usuario de prueba con su token, sin enviar un solo correo.*
 
 Ese `idToken` es el que usas como `Authorization: Bearer <idToken>` para probar que "la dueña entra a su documento y no al de otro", justo como en [Firestore en modo prueba](/blog/firestore-reglas-modo-prueba/). También puedes crearlos a mano desde la UI del emulador en `127.0.0.1:4000`.
 
@@ -102,13 +109,21 @@ await assertSucceeds(ana.firestore().doc('usuarios/ana').get());
 await assertFails(otro.firestore().doc('usuarios/ana').get());
 ```
 
-Se corre dentro del emulador con `firebase emulators:exec`, que lo levanta, ejecuta tus pruebas y lo apaga:
+Con el emulador ya levantado, lo corres directo:
+
+```bash
+node pruebas.mjs
+```
+
+Y para el CI, `firebase emulators:exec` levanta el emulador, ejecuta tus pruebas y lo apaga solo —sin dejar nada encendido—:
 
 ```bash
 firebase emulators:exec --project demo-lab "node pruebas.mjs"
 ```
 
-> 📸 **Captura `05-tests-reglas`** — corre el `emulators:exec` y guarda la salida con las pruebas en verde (y una en rojo a propósito para mostrar el fallo) en `ilustraciones/trucos-emulador-firebase/05-tests-reglas.term`. Reemplaza esta línea por la imagen (`../../assets/blog/trucos-emulador-firebase/05-tests-reglas.png`) con un pie como: *"Este usuario sí, este no", como prueba automática: las reglas dejan de ser un archivo que nadie verifica.*
+![Salida de node pruebas.mjs: ana lee su propio documento (PASS) y otro no lo lee (PASS), 2 pasaron 0 fallaron](../../assets/blog/trucos-emulador-firebase/05-tests-reglas.png)
+
+*"Este usuario sí, este no", como prueba automática: las reglas dejan de ser un archivo que nadie verifica.*
 
 Mete eso en tu CI y cada cambio de reglas se prueba solo. Las reglas dejan de ser el archivo que todos tocan y nadie valida.
 

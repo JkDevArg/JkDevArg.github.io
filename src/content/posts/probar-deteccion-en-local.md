@@ -4,7 +4,6 @@ description: "El emulador no genera registros de auditoría de verdad, pero la p
 date: 2026-12-23
 cloud: multicloud
 tags: [Detección, CloudTrail, Logs, Emuladores, Blue Team]
-draft: true
 ---
 
 En los tips anteriores montamos el lab, lo poblamos y hasta reprodujimos una escalada. Queda la pregunta del lado defensivo: **si alguien hace eso en tu cuenta de verdad, ¿tu alerta salta?** Y aquí hay que ser honesto: un emulador **no** te da esa respuesta. Floci y el emulador de Firebase imitan las APIs, pero no generan CloudTrail ni Cloud Audit Logs fieles. Lo bueno es que la detección tiene dos mitades —el **registro**, que pone la nube, y la **regla**, que pones tú— y la segunda sí se prueba en local.
@@ -33,15 +32,30 @@ La primera línea es la peligrosa; la segunda es actividad normal. Una buena reg
 
 ## 2. La regla que lo cerca
 
-No necesitas una plataforma para empezar: `jq` basta para probar la lógica. Esta regla marca cualquier `AttachUserPolicy` cuyo permiso sea administrador:
+No necesitas una plataforma para empezar: un script de Node de diez líneas basta para probar la lógica. Esta regla lee el archivo línea por línea y marca cualquier `AttachUserPolicy` cuyo permiso sea administrador. Guárdalo como `detectar.mjs`:
 
-```bash
-jq -c 'select(.eventName=="AttachUserPolicy"
-        and (.requestParameters.policyArn | contains("AdministratorAccess")))
-       | {alerta:"Escalada de privilegios", quien:.userIdentity.arn}' eventos.ndjson
+```javascript
+import { readFileSync } from 'node:fs';
+
+const [, , archivo] = process.argv;
+for (const linea of readFileSync(archivo, 'utf8').split('\n').filter(Boolean)) {
+  const e = JSON.parse(linea);
+  if (e.eventName === 'AttachUserPolicy' &&
+      e.requestParameters?.policyArn?.includes('AdministratorAccess')) {
+    console.log(JSON.stringify({ alerta: 'Escalada de privilegios', quien: e.userIdentity.arn }));
+  }
+}
 ```
 
-> 📸 **Captura `01-regla-dispara`** — corre el `jq` contra `eventos.ndjson` y guarda la salida (una sola alerta, por la línea peligrosa) en `ilustraciones/probar-deteccion-en-local/01-regla-dispara.term`. Reemplaza esta línea por la imagen (`../../assets/blog/probar-deteccion-en-local/01-regla-dispara.png`) con un pie como: *La regla marca la escalada y ignora la lectura normal. La lógica funciona, y lo probaste sin tocar la nube.*
+Y córrelo contra el archivo de eventos:
+
+```bash
+node detectar.mjs eventos.ndjson
+```
+
+![Salida de node detectar.mjs: una sola alerta de Escalada de privilegios por la línea de AttachUserPolicy](../../assets/blog/probar-deteccion-en-local/01-regla-dispara.png)
+
+*La regla marca la escalada y ignora la lectura normal. La lógica funciona, y lo probaste sin tocar la nube.*
 
 Que marque el caso malo es la mitad; la otra mitad es que **no** marque el bueno. Esa línea de `GetObject` no debe producir nada: si tu regla también la marcara, tendrías ruido y alertas que nadie mira.
 
@@ -53,13 +67,29 @@ Del lado de GCP el registro se llama Cloud Audit Logs, pero el método es idént
 {"protoPayload":{"serviceName":"cloudresourcemanager.googleapis.com","methodName":"SetIamPolicy","authenticationInfo":{"principalEmail":"dev@example.test"},"request":{"policy":{"bindings":[{"role":"roles/owner","members":["user:intruso@example.test"]}]}}}}
 ```
 
-```bash
-jq -c 'select(.protoPayload.methodName=="SetIamPolicy"
-        and ([.protoPayload.request.policy.bindings[].role] | index("roles/owner")))
-       | {alerta:"Concesión de owner", quien:.protoPayload.authenticationInfo.principalEmail}' auditlog.ndjson
+El `detectar-gcp.mjs` cambia solo los campos que mira; el principio es el mismo:
+
+```javascript
+import { readFileSync } from 'node:fs';
+
+const [, , archivo] = process.argv;
+for (const linea of readFileSync(archivo, 'utf8').split('\n').filter(Boolean)) {
+  const e = JSON.parse(linea);
+  const p = e.protoPayload;
+  const roles = p?.request?.policy?.bindings?.map((b) => b.role) ?? [];
+  if (p?.methodName === 'SetIamPolicy' && roles.includes('roles/owner')) {
+    console.log(JSON.stringify({ alerta: 'Concesión de owner', quien: p.authenticationInfo.principalEmail }));
+  }
+}
 ```
 
-> 📸 **Captura `02-gcp-owner`** — corre el `jq` contra el evento de GCP y guarda la alerta en `ilustraciones/probar-deteccion-en-local/02-gcp-owner.term`. Reemplaza esta línea por la imagen (`../../assets/blog/probar-deteccion-en-local/02-gcp-owner.png`) con un pie como: *Mismo patrón, otra nube: el registro cambia de forma, la regla sigue el mismo principio.*
+```bash
+node detectar-gcp.mjs auditlog.ndjson
+```
+
+![Salida de node detectar-gcp.mjs: una alerta de Concesión de owner para el principal dev@example.test](../../assets/blog/probar-deteccion-en-local/02-gcp-owner.png)
+
+*Mismo patrón, otra nube: el registro cambia de forma, la regla sigue el mismo principio.*
 
 ## De la prueba local a producción
 
@@ -89,4 +119,4 @@ Probar la regla en local te asegura que **tu lógica** distingue lo malo de lo n
 
 ## Cierre
 
-"No tengo CloudTrail en el emulador" no es excusa para no probar tu detección: la parte que más fallas —la regla— es justo la que sí puedes ejercitar en local, con un archivo de texto y `jq`. Para cerrar la serie, en el siguiente tip juntamos todo y armamos un mini-reto de seguridad en el lab, listo para tu clase.
+"No tengo CloudTrail en el emulador" no es excusa para no probar tu detección: la parte que más fallas —la regla— es justo la que sí puedes ejercitar en local, con un archivo de texto y unas líneas de código. Para cerrar la serie, en el siguiente tip juntamos todo y armamos un mini-reto de seguridad en el lab, listo para tu clase.

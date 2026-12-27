@@ -1,0 +1,6 @@
+# titulo: Tu primer bucket S3, 100% local
+$ aws s3 mb s3://lab-publico
+make_bucket: lab-publico
+$ aws s3 ls
+2026-12-27 00:23:11 lab-publico
+# Se crea, se lista y se borra sin tocar AWS ni gastar un centimo.

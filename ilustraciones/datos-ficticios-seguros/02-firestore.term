@@ -1,0 +1,14 @@
+# titulo: Los mismos datos ficticios, cargados en Firestore
+$ node cargar-firestore.mjs
+[HTTP 200] u-001 -> Nikita Crist
+[HTTP 200] u-002 -> Georgianna Schaden
+[HTTP 200] u-003 -> Susan Olson
+[HTTP 200] u-004 -> Mr. Duane Connelly
+[HTTP 200] u-005 -> Esther Nienow IV
+$ curl -H "Authorization: Bearer owner" .../documents/usuarios   # releer
+u-001 -> Nikita Crist       | lilliana_wisozk21@example.test
+u-002 -> Georgianna Schaden | andrew96@example.test
+u-003 -> Susan Olson        | conner59@example.test
+u-004 -> Mr. Duane Connelly | cullen_quigley77@example.test
+u-005 -> Esther Nienow IV   | natasha_kunde42@example.test
+# Un escenario realista para demos y tests, sin un solo dato de una persona real.

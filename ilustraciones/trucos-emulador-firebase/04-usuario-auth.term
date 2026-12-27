@@ -1,0 +1,8 @@
+# titulo: Crear usuarios de prueba en Auth, al instante
+$ curl -X POST ".../accounts:signUp?key=lab" \
+    -d '{"email":"ana@demo.test","password":"lab12345","returnSecureToken":true}'
+localId:   TiqLsb88f4YySwOXhRNsuYJWbTGB
+email:     ana@demo.test
+idToken:   eyJhbGciOiJub25lIiwidHlw...REDACTED
+expiresIn: 3600
+# El emulador firma tokens con alg "none": validos en local, inservibles fuera.

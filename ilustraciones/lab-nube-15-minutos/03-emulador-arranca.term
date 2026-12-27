@@ -1,0 +1,16 @@
+# titulo: Los emuladores de Firebase, listos en segundos
+$ firebase emulators:start --project demo-lab
+i  emulators: Starting emulators: auth, firestore, storage
+i  emulators: Detected demo project ID "demo-lab", emulated services will use a demo configuration.
+┌─────────────────────────────────────────────────────────────┐
+│ ✔  All emulators ready! It is now safe to connect your app.  │
+│ i  View Emulator UI at http://127.0.0.1:4000/                │
+└─────────────────────────────────────────────────────────────┘
+┌────────────────┬────────────────┬─────────────────────────────────┐
+│ Emulator       │ Host:Port      │ View in Emulator UI             │
+├────────────────┼────────────────┼─────────────────────────────────┤
+│ Authentication │ 127.0.0.1:9099 │ http://127.0.0.1:4000/auth      │
+│ Firestore      │ 127.0.0.1:8085 │ http://127.0.0.1:4000/firestore │
+│ Storage        │ 127.0.0.1:9199 │ http://127.0.0.1:4000/storage   │
+└────────────────┴────────────────┴─────────────────────────────────┘
+# Proyecto "demo-": arranca sin credenciales y jamas llama a Google.

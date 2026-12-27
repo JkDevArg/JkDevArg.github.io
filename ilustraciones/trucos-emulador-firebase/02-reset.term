@@ -1,0 +1,10 @@
+# titulo: Resetear sin reiniciar: borron y cuenta nueva
+$ curl -s -H "Authorization: Bearer owner" .../documents/usuarios | contar
+usuarios en Firestore: 2
+$ curl -X DELETE .../emulator/v1/projects/demo-lab/databases/(default)/documents
+[HTTP 200] Firestore vaciado
+$ curl -X DELETE .../emulator/v1/projects/demo-lab/accounts
+[HTTP 200] Auth vaciado
+$ curl -s -H "Authorization: Bearer owner" .../documents/usuarios | contar
+usuarios en Firestore: 0
+# Un DELETE al endpoint /emulator y vuelves a cero. Sin reiniciar el proceso.

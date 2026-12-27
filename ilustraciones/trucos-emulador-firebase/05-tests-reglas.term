@@ -1,0 +1,7 @@
+# titulo: Tus reglas, con tests automatizados
+$ node pruebas.mjs
+  PASS  ana lee su propio documento
+  PASS  otro NO lee el documento de ana
+
+2 pasaron, 0 fallaron
+# @firebase/rules-unit-testing corre tus reglas contra el emulador. Verde o rojo, sin dudas.

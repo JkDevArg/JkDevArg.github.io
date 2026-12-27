@@ -1,0 +1,10 @@
+# titulo: SIN enforcement de IAM: la escalada "funciona"
+$ aws sts get-caller-identity --query Arn --output text
+arn:aws:iam::000000000000:user/dev-limitado
+$ aws iam attach-user-policy --user-name dev-limitado \
+    --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+(sin error = la politica se adjunto)
+$ aws iam list-attached-user-policies --user-name dev-limitado \
+    --query "AttachedPolicies[].PolicyName" --output text
+AdministratorAccess
+# dev-limitado se dio AdministratorAccess a si mismo. La demo que miente.

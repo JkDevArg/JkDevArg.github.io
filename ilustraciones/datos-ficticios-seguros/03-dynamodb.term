@@ -1,0 +1,13 @@
+# titulo: Los mismos datos ficticios en DynamoDB (Floci)
+$ aws dynamodb create-table --table-name clientes ...
+tabla "clientes" creada
+$ for f in items/*.json; do aws dynamodb put-item --item file://$f; done
+put c-001  put c-002  put c-003  put c-004  put c-005
+$ aws dynamodb scan --table-name clientes
+Count: 5
+  c-001 -> Nikita Crist       | cuenta 123456789012
+  c-002 -> Georgianna Schaden | cuenta 111122223333
+  c-003 -> Susan Olson        | cuenta 123456789012
+  c-004 -> Mr. Duane Connelly | cuenta 111122223333
+  c-005 -> Esther Nienow IV   | cuenta 123456789012
+# Mismas personas que en Firestore, con cuentas 123456789012 / 111122223333: todas reservadas.

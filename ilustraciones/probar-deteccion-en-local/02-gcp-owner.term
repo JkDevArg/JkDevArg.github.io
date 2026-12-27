@@ -1,0 +1,4 @@
+# titulo: La misma idea sobre logs de GCP (concesion de owner)
+$ node detectar-gcp.mjs auditlog.ndjson
+{"alerta":"Concesión de owner","quien":"dev@example.test"}
+# SetIamPolicy que añade roles/owner. Un patron, dos nubes, cero costo.

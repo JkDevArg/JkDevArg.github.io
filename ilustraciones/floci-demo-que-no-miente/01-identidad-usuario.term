@@ -1,0 +1,8 @@
+# titulo: Un usuario limitado, dev-limitado
+$ aws sts get-caller-identity
+{
+  "UserId": "AIDAH8ONU1HWRYKLULL7",
+  "Account": "000000000000",
+  "Arn": "arn:aws:iam::000000000000:user/dev-limitado"
+}
+# No es root: es un usuario con permisos acotados. Punto de partida del ataque.

@@ -1,0 +1,4 @@
+# titulo: La regla dispara sobre logs de AWS (estilo CloudTrail)
+$ node detectar.mjs eventos.ndjson
+{"alerta":"Escalada de privilegios","quien":"arn:aws:iam::123456789012:user/dev-limitado"}
+# Lee el log linea a linea y marca AttachUserPolicy con AdministratorAccess. Sin nube.

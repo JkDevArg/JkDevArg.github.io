@@ -1,0 +1,8 @@
+# titulo: Exportar el estado para volver a el cuando quieras
+$ firebase emulators:export ./semilla-demo --project demo-lab --force
+i  Creating export directory .../semilla-demo
+i  Exporting data to: .../semilla-demo
+$ ls semilla-demo
+auth_export/        firebase-export-metadata.json
+firestore_export/   storage_export/
+# La proxima vez arrancas con --import ./semilla-demo y recuperas todo.

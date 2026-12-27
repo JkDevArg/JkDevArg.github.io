@@ -1,0 +1,10 @@
+# titulo: Datos falsos y deterministas con Faker (misma semilla, mismos datos)
+$ node semilla.mjs
+[
+  { id: 'u-001', nombre: 'Nikita Crist',       email: 'lilliana_wisozk21@example.test', ciudad: 'West Edgardofurt' },
+  { id: 'u-002', nombre: 'Georgianna Schaden',  email: 'andrew96@example.test',          ciudad: 'North Bryce' },
+  { id: 'u-003', nombre: 'Susan Olson',         email: 'conner59@example.test',           ciudad: 'East Halleboro' },
+  { id: 'u-004', nombre: 'Mr. Duane Connelly',  email: 'cullen_quigley77@example.test',   ciudad: 'North Erick' },
+  { id: 'u-005', nombre: 'Esther Nienow IV',    email: 'natasha_kunde42@example.test',    ciudad: 'North Jayside' }
+]
+# faker.seed(42) + dominio @example.test: creibles, reproducibles y jamas reales.

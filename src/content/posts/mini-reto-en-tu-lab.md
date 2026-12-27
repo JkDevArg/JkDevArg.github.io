@@ -4,7 +4,6 @@ description: "Cierre de la serie: usa el lab para construir un reto estilo CTF �
 date: 2026-12-24
 cloud: general
 tags: [CTF, Docencia, Emuladores, Firebase, Laboratorio]
-draft: true
 ---
 
 Nada enseña una vulnerabilidad como tener que explotarla tú mismo. Por eso, para cerrar la serie de emuladores, no vamos a romper un lab: vamos a **construir un reto** para que lo rompan otros. Con lo que ya montamos —el lab, los usuarios de Auth, las reglas, los datos falsos— tienes todo para armar un pequeño CTF que tus estudiantes resuelvan en diez minutos.
@@ -46,7 +45,7 @@ Siembra la *flag* en la nota del admin, con el token `owner` (de [5 trucos del e
 
 ```bash
 curl -X POST -H 'Authorization: Bearer owner' \
-  'http://127.0.0.1:8080/v1/projects/demo-lab/databases/(default)/documents/notas?documentId=admin' \
+  'http://127.0.0.1:8085/v1/projects/demo-lab/databases/(default)/documents/notas?documentId=admin' \
   -H 'Content-Type: application/json' \
   -d '{"fields":{"secreto":{"stringValue":"FLAG{reglas_que_no_miran_el_uid}"}}}'
 ```
@@ -68,10 +67,12 @@ curl -s -X POST \
 
 # 2. Con su idToken, lee la nota de admin
 curl -s -H 'Authorization: Bearer <idToken>' \
-  'http://127.0.0.1:8080/v1/projects/demo-lab/databases/(default)/documents/notas/admin'
+  'http://127.0.0.1:8085/v1/projects/demo-lab/databases/(default)/documents/notas/admin'
 ```
 
-> 📸 **Captura `01-reto-resuelto`** — corre los dos pasos y guarda la lectura exitosa con la *flag* visible en `ilustraciones/mini-reto-en-tu-lab/01-reto-resuelto.term`. Reemplaza esta línea por la imagen (`../../assets/blog/mini-reto-en-tu-lab/01-reto-resuelto.png`) con un pie como: *Un usuario recién creado lee la nota del admin: la regla pedía sesión, no identidad.*
+![Un usuario random@example.test recién creado lee notas/admin y obtiene la flag FLAG{reglas_que_no_miran_el_uid}](../../assets/blog/mini-reto-en-tu-lab/01-reto-resuelto.png)
+
+*Un usuario recién creado lee la nota del admin: la regla pedía sesión, no identidad.*
 
 ## El arreglo
 
@@ -87,10 +88,12 @@ Ahora el mismo ataque, con el mismo token, rebota:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' -H 'Authorization: Bearer <idToken>' \
-  'http://127.0.0.1:8080/v1/projects/demo-lab/databases/(default)/documents/notas/admin'
+  'http://127.0.0.1:8085/v1/projects/demo-lab/databases/(default)/documents/notas/admin'
 ```
 
-> 📸 **Captura `02-reto-arreglado`** — con la regla corregida, corre la lectura y guarda el `403 PERMISSION_DENIED` en `ilustraciones/mini-reto-en-tu-lab/02-reto-arreglado.term`. Reemplaza esta línea por la imagen (`../../assets/blog/mini-reto-en-tu-lab/02-reto-arreglado.png`) con un pie como: *Con la regla que sí mira el `uid`, el intruso ya no entra. Mismo token, resultado opuesto.*
+![Con la regla corregida, la misma lectura de notas/admin con el mismo token devuelve 403](../../assets/blog/mini-reto-en-tu-lab/02-reto-arreglado.png)
+
+*Con la regla que sí mira el `uid`, el intruso ya no entra. Mismo token, resultado opuesto.*
 
 Este es el patrón que explico a fondo en [Firestore en modo prueba](/blog/firestore-reglas-modo-prueba/): el salto de "¿hay sesión?" a "¿quién eres y qué pides?".
 

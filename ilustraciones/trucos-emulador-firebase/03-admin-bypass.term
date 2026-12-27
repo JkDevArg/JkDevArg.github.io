@@ -1,0 +1,7 @@
+# titulo: El token "owner" se salta las reglas (solo en el emulador)
+$ curl -X POST .../documents/usuarios?documentId=ana ...
+[PERMISSION_DENIED] "false for 'create' @ L5"
+# Sin token, mandan las reglas: creacion denegada en la linea 5.
+$ curl -X POST -H "Authorization: Bearer owner" .../usuarios?documentId=ana ...
+[HTTP 200] documento creado (reglas ignoradas)
+# Con "owner" entras como admin. Util para sembrar datos; imposible en produccion.

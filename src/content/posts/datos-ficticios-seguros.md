@@ -4,7 +4,6 @@ description: "Los datos de tu lab terminan en el repo, en una captura o en una c
 date: 2026-12-22
 cloud: multicloud
 tags: [Buenas prácticas, Datos personales, Emuladores, Firebase, Floci]
-draft: true
 ---
 
 Montas un lab, lo llenas de datos "de ejemplo" para que la demo se vea real, y sin pensarlo copias un correo verdadero, un número de cuenta que tenías a mano, un nombre de un cliente. Luego ese lab viaja: lo subes al repo, lo muestras en una captura, sale en una charla, queda en la imagen de vista previa de un artículo. **Los datos de un laboratorio casi nunca se quedan en el laboratorio.** Por eso la regla es simple: que todo lo que siembres sea falso —pero realista—.
@@ -48,7 +47,9 @@ const usuarios = Array.from({ length: 5 }, (_, i) => ({
 console.log(usuarios);
 ```
 
-> 📸 **Captura `01-faker`** — corre el script con `node semilla.mjs` y guarda la salida (los 5 usuarios inventados, todos con `@example.test`) en `ilustraciones/datos-ficticios-seguros/01-faker.term`. Reemplaza esta línea por la imagen (`../../assets/blog/datos-ficticios-seguros/01-faker.png`) con un pie como: *Datos realistas y reproducibles, sin una sola persona real detrás.*
+![Salida de node semilla.mjs: cinco usuarios inventados con faker, todos con correos @example.test](../../assets/blog/datos-ficticios-seguros/01-faker.png)
+
+*Datos realistas y reproducibles, sin una sola persona real detrás.*
 
 El detalle que más se escapa: **el correo**. Muchos generadores producen dominios que existen; por eso aquí lo construyo a mano con `@example.test`. Un nombre inventado con un dominio real sigue pudiendo llegar a un buzón de verdad.
 
@@ -58,12 +59,16 @@ Con las reglas ya cerradas, usa el token de administrador `owner` (lo vimos en [
 
 ```bash
 curl -X POST -H 'Authorization: Bearer owner' \
-  'http://127.0.0.1:8080/v1/projects/demo-lab/databases/(default)/documents/usuarios?documentId=u-001' \
+  'http://127.0.0.1:8085/v1/projects/demo-lab/databases/(default)/documents/usuarios?documentId=u-001' \
   -H 'Content-Type: application/json' \
-  -d '{"fields":{"nombre":{"stringValue":"Valentina Ríos"},"email":{"stringValue":"vrios@example.test"}}}'
+  -d '{"fields":{"nombre":{"stringValue":"Nikita Crist"},"email":{"stringValue":"lilliana_wisozk21@example.test"}}}'
 ```
 
-> 📸 **Captura `02-firestore`** — siembra dos o tres usuarios y muéstralos en la UI del emulador (`127.0.0.1:4000`) o con una lectura. Guárdalo en `ilustraciones/datos-ficticios-seguros/02-firestore.term`. Reemplaza esta línea por la imagen (`../../assets/blog/datos-ficticios-seguros/02-firestore.png`) con un pie como: *El escenario cargado: nombres creíbles, correos `@example.test`, cero datos reales.*
+Repite el `curl` para cada usuario —o recórrelos con un bucle que lea el array de `semilla.mjs`— y léelos de vuelta para confirmar el escenario:
+
+![Los cinco usuarios ficticios cargados en Firestore, con nombres creíbles y correos @example.test](../../assets/blog/datos-ficticios-seguros/02-firestore.png)
+
+*El escenario cargado: nombres creíbles, correos `@example.test`, cero datos reales.*
 
 ## Siémbralos en Floci
 
@@ -77,13 +82,15 @@ aws dynamodb create-table --table-name clientes \
 
 aws dynamodb put-item --table-name clientes --item '{
   "id":     {"S":"c-001"},
-  "nombre": {"S":"Valentina Ríos"},
-  "email":  {"S":"vrios@example.test"},
+  "nombre": {"S":"Nikita Crist"},
+  "email":  {"S":"lilliana_wisozk21@example.test"},
   "cuenta": {"S":"123456789012"}
 }'
 ```
 
-> 📸 **Captura `03-dynamodb`** — crea la tabla, inserta un par de ítems y léelos con `aws dynamodb scan --table-name clientes`. Guárdalo en `ilustraciones/datos-ficticios-seguros/03-dynamodb.term`. Reemplaza esta línea por la imagen (`../../assets/blog/datos-ficticios-seguros/03-dynamodb.png`) con un pie como: *Mismos datos ficticios del lado de AWS: la cuenta `123456789012` es la reservada para ejemplos.*
+![Scan de la tabla clientes en DynamoDB: las mismas cinco personas, con cuentas 123456789012 y 111122223333](../../assets/blog/datos-ficticios-seguros/03-dynamodb.png)
+
+*Mismos datos ficticios del lado de AWS: las cuentas `123456789012` y `111122223333` son las reservadas para ejemplos.*
 
 ## Piensa en lo que se publica, no solo en lo que corre
 

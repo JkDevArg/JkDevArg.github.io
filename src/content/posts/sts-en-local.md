@@ -4,7 +4,6 @@ description: "Las credenciales de larga vida son el problema; STS da credenciale
 date: 2026-12-21
 cloud: aws
 tags: [AWS, STS, IAM, Floci, Emuladores]
-draft: true
 ---
 
 Si hay una costumbre que concentra riesgo en AWS, es la **llave de acceso de larga vida**: la creaste una vez, vive en un `.env`, y sigue válida meses después. La alternativa es pedir credenciales que **caducan solas** —minutos u horas— cada vez que las necesitas. Esa es la función de STS, y puedes practicarla entera en tu lab antes de tocar una cuenta real.
@@ -37,7 +36,9 @@ aws sts assume-role \
   --role-session-name demo
 ```
 
-> 📸 **Captura `01-assume-role`** — corre el `assume-role` y guarda la respuesta (el bloque `Credentials` con `AccessKeyId`, `SecretAccessKey`, `SessionToken` y `Expiration`) en `ilustraciones/sts-en-local/01-assume-role.term`. Reemplaza esta línea por la imagen (`../../assets/blog/sts-en-local/01-assume-role.png`) con un pie como: *STS devuelve una llave temporal con fecha de caducidad. No hay nada que guardar a largo plazo.*
+![Respuesta de assume-role: el bloque Credentials con AccessKeyId ASIA, SessionToken y Expiration, y el AssumedRoleUser](../../assets/blog/sts-en-local/01-assume-role.png)
+
+*STS devuelve una llave temporal con fecha de caducidad (el `AccessKeyId` empieza por `ASIA`, no `AKIA`). No hay nada que guardar a largo plazo.*
 
 Fíjate en `Expiration`: esa credencial muere sola. Cárgala en el entorno para usarla:
 
@@ -53,7 +54,9 @@ export AWS_SESSION_TOKEN=<SessionToken>
 aws sts get-caller-identity --query 'Arn' --output text
 ```
 
-> 📸 **Captura `02-identidad-asumida`** — corre el `get-caller-identity` ya con las credenciales temporales cargadas y guarda la salida en `ilustraciones/sts-en-local/02-identidad-asumida.term`. Reemplaza esta línea por la imagen (`../../assets/blog/sts-en-local/02-identidad-asumida.png`) con un pie como: *El ARN cambia a `assumed-role/lab-lectura/demo`: el nombre de sesión (`demo`) queda escrito, útil para auditar quién asumió qué.*
+![get-caller-identity bajo las credenciales temporales: el ARN es assumed-role/lab-lectura/demo](../../assets/blog/sts-en-local/02-identidad-asumida.png)
+
+*El ARN cambia a `assumed-role/lab-lectura/demo`: el nombre de sesión (`demo`) queda escrito, útil para auditar quién asumió qué.*
 
 El ARN pasa a `arn:aws:iam::000000000000:assumed-role/lab-lectura/demo`. Ese `demo` es el `role-session-name`: en una cuenta real, es lo que te deja rastrear en CloudTrail quién hizo cada cosa con el rol.
 
@@ -62,11 +65,15 @@ El ARN pasa a `arn:aws:iam::000000000000:assumed-role/lab-lectura/demo`. Ese `de
 Con IAM encendido, las credenciales temporales traen **solo** los permisos del rol. Leer un bucket funciona; cualquier cosa fuera de la política rebota:
 
 ```bash
-aws s3 ls                                   # permitido: s3:ListBucket
+aws s3 ls s3://lab-publico                  # permitido: s3:ListBucket
 aws iam create-user --user-name intruso     # fuera de la política
 ```
 
-> 📸 **Captura `03-limites-del-rol`** — con las credenciales temporales, corre el `s3 ls` (funciona) y el `iam create-user` (debe fallar) y guarda ambas salidas en `ilustraciones/sts-en-local/03-limites-del-rol.term`. Reemplaza esta línea por la imagen (`../../assets/blog/sts-en-local/03-limites-del-rol.png`) con un pie como: *La sesión asumida solo puede lo que el rol permite: lista S3, pero no crea usuarios. `AccessDenied` donde debe.*
+Un detalle: listamos **un bucket** (`s3 ls s3://lab-publico`), no `s3 ls` a secas. El segundo es `s3:ListAllMyBuckets` —listar *todos* los buckets—, un permiso distinto que el rol no concede; con la política de solo-lectura, pedirlo daría `AccessDenied`.
+
+![La sesión asumida lista lab-publico sin problema, pero iam create-user devuelve AccessDenied](../../assets/blog/sts-en-local/03-limites-del-rol.png)
+
+*La sesión asumida solo puede lo que el rol permite: lista S3, pero no crea usuarios. `AccessDenied` donde debe.*
 
 Para volver a tu identidad original, limpia las variables: `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN`.
 

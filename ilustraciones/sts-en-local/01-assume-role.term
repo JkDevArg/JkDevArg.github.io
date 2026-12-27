@@ -1,0 +1,17 @@
+# titulo: Asumir un rol y recibir credenciales temporales
+$ aws sts assume-role \
+    --role-arn arn:aws:iam::000000000000:role/lab-lectura \
+    --role-session-name demo
+{
+  "Credentials": {
+    "AccessKeyId": "ASIA63LY4RPRYZLBEM71",
+    "SecretAccessKey": "xV8PN3kI...REDACTED",
+    "SessionToken": "Er8PwuPHJDsh9xF8...REDACTED",
+    "Expiration": "2026-12-27T06:22:00+00:00"
+  },
+  "AssumedRoleUser": {
+    "AssumedRoleId": "AROA40YT7FUNSZU0G91L:demo",
+    "Arn": "arn:aws:sts::000000000000:assumed-role/lab-lectura/demo"
+  }
+}
+# Credenciales que caducan (AccessKeyId empieza por ASIA, no AKIA): efimeras.

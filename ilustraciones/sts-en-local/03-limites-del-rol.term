@@ -1,0 +1,10 @@
+# titulo: El rol solo puede lo justo, ni un permiso mas
+$ aws s3 ls s3://lab-publico          # lectura permitida
+(sin salida = bucket vacio, lectura OK)
+$ aws iam create-user --user-name intruso   # fuera de su alcance
+An error occurred (AccessDenied) when calling the CreateUser operation:
+User: arn:aws:sts::000000000000:assumed-role/lab-lectura/demo is not
+authorized to perform: iam:CreateUser on resource:
+arn:aws:iam::000000000000:user/intruso because no identity-based policy
+allows the iam:CreateUser action
+# Leer, si. Crear usuarios, no. El rol lleva su propio limite a cuestas.

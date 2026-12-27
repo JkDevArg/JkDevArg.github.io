@@ -1,0 +1,8 @@
+# titulo: Quien eres dentro del emulador de AWS
+$ aws sts get-caller-identity
+{
+  "UserId": "000000000000",
+  "Account": "000000000000",
+  "Arn": "arn:aws:iam::000000000000:root"
+}
+# Cuenta 000000000000: la cuenta de juguete del emulador. Ningun recurso real detras.
