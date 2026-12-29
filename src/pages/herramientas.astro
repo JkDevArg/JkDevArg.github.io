@@ -1,0 +1,296 @@
+---
+// Pagina "Herramientas": servicios de AWS y herramientas abiertas de seguridad
+// en tarjetas breves (para que sirve, cuando usarla, categoria). Los datos
+// viven en src/data/herramientas.ts. El filtro funciona con JS (script
+// empaquetado, compatible con la CSP); sin JS se ven todas las tarjetas.
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { postUrl } from '../lib/posts';
+import { HERRAMIENTAS, CATEGORIAS, TIPOS, type CategoriaKey } from '../data/herramientas';
+
+// Enlaza el articulo solo si esta publicado (los borradores no salen en build).
+const items = await Promise.all(
+  HERRAMIENTAS.map(async (h) => {
+    const p = h.post ? await getEntry('posts', h.post) : undefined;
+    const post = p && (import.meta.env.DEV || !p.data.draft) ? p : undefined;
+    return { ...h, post };
+  }),
+);
+
+const catKeys = Object.keys(CATEGORIAS) as CategoriaKey[];
+const counts = Object.fromEntries(catKeys.map((k) => [k, items.filter((h) => h.cat === k).length]));
+const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+---
+
+<BaseLayout
+  title="Herramientas"
+  description="Servicios de AWS y herramientas abiertas de seguridad en la nube, explicados en una línea: para qué sirve cada una y en qué categoría entra."
+  breadcrumbs={[{ name: 'Herramientas', path: '/herramientas/' }]}
+>
+  <section class="container page-head">
+    <p class="eyebrow">Herramientas</p>
+    <h1>Caja de herramientas</h1>
+    <p>Los servicios de AWS y las herramientas abiertas que uso en los laboratorios, en una línea: para qué sirven y cuándo usarlas.</p>
+  </section>
+
+  <section class="container">
+    <div class="filtros" id="filtros" hidden>
+      <div class="chips" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="chip" data-filtro="todas" aria-pressed="true">
+          Todas <span class="n">{items.length}</span>
+        </button>
+        {catKeys.map((k) => (
+          <button type="button" class="chip" data-filtro={k} data-cat={k} aria-pressed="false">
+            <span class="dot" aria-hidden="true"></span>{CATEGORIAS[k].corto} <span class="n">{counts[k]}</span>
+          </button>
+        ))}
+      </div>
+      <div class="buscar">
+        <label class="sr-only" for="q">Buscar herramienta</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" /></svg>
+        <input id="q" type="search" placeholder="Buscar: logs, llaves, costos…" autocomplete="off" spellcheck="false" />
+      </div>
+      <p class="resultado mono" id="resultado" aria-live="polite"></p>
+    </div>
+
+    <ul role="list" class="grid" id="grid">
+      {items.map((h) => (
+        <li
+          class="tool"
+          data-cat={h.cat}
+          data-buscar={quitarTildes([h.nombre, h.para, h.uso, CATEGORIAS[h.cat].label, TIPOS[h.tipo]].join(' '))}
+        >
+          <div class="top">
+            <span class="cat">{CATEGORIAS[h.cat].label}</span>
+            <span class="tipo" data-tipo={h.tipo}>{TIPOS[h.tipo]}</span>
+          </div>
+          <h2>{h.nombre}</h2>
+          <p class="para">{h.para}</p>
+          <p class="uso"><span class="k">Úsala para</span>{h.uso}</p>
+          {h.post && (
+            <a class="post" href={postUrl(h.post)}>
+              <span class="k">En el blog</span>
+              <span class="t">{h.post.data.title}</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <p class="vacio" id="vacio" hidden>
+      Nada coincide con esa búsqueda. <button type="button" class="limpiar" id="limpiar">Ver todas</button>
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const filtros = document.getElementById('filtros');
+  const grid = document.getElementById('grid');
+  const q = document.getElementById('q') as HTMLInputElement | null;
+  const resultado = document.getElementById('resultado');
+  const vacio = document.getElementById('vacio');
+  const limpiar = document.getElementById('limpiar');
+
+  if (filtros && grid && q && resultado && vacio) {
+    const chips = [...filtros.querySelectorAll<HTMLButtonElement>('.chip')];
+    const cards = [...grid.querySelectorAll<HTMLLIElement>('.tool')];
+    const validas = new Set(chips.map((c) => c.dataset.filtro));
+    const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+    const params = new URLSearchParams(location.search);
+    let cat = validas.has(params.get('cat') ?? '') ? (params.get('cat') as string) : 'todas';
+    q.value = params.get('q') ?? '';
+
+    // Reinicia la animacion de entrada en las tarjetas visibles, escalonada.
+    // style.setProperty usa el CSSOM, que la CSP permite (no es un atributo style).
+    const animar = (visibles: HTMLLIElement[]) => {
+      visibles.forEach((c, i) => {
+        c.classList.remove('enter');
+        c.style.setProperty('--i', String(Math.min(i, 14)));
+      });
+      void grid.offsetWidth; // fuerza el reflow para que la animacion vuelva a correr
+      visibles.forEach((c) => c.classList.add('enter'));
+    };
+
+    const aplicar = (sincronizarUrl = true) => {
+      const texto = norm(q.value);
+      const visibles: HTMLLIElement[] = [];
+      for (const c of cards) {
+        const ok = (cat === 'todas' || c.dataset.cat === cat) && (!texto || (c.dataset.buscar ?? '').includes(texto));
+        c.hidden = !ok;
+        if (ok) visibles.push(c);
+      }
+      for (const ch of chips) ch.setAttribute('aria-pressed', String(ch.dataset.filtro === cat));
+      resultado.textContent = `${visibles.length} de ${cards.length} herramientas`;
+      vacio.hidden = visibles.length > 0;
+      animar(visibles);
+
+      if (sincronizarUrl) {
+        const u = new URL(location.href);
+        if (cat === 'todas') u.searchParams.delete('cat');
+        else u.searchParams.set('cat', cat);
+        if (texto) u.searchParams.set('q', q.value.trim());
+        else u.searchParams.delete('q');
+        history.replaceState(null, '', u);
+      }
+    };
+
+    for (const ch of chips) {
+      ch.addEventListener('click', () => {
+        cat = ch.dataset.filtro ?? 'todas';
+        aplicar();
+      });
+    }
+    let t: number | undefined;
+    q.addEventListener('input', () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => aplicar(), 120);
+    });
+    limpiar?.addEventListener('click', () => {
+      cat = 'todas';
+      q.value = '';
+      aplicar();
+      q.focus();
+    });
+
+    filtros.hidden = false;
+    aplicar(false);
+  }
+</script>
+
+<style>
+  /* Un color por categoria: --k lo usan el punto del chip, la etiqueta y el brillo. */
+  [data-cat='deteccion'] { --k: #f43f5e; }
+  [data-cat='registro'] { --k: #38bdf8; }
+  [data-cat='identidad'] { --k: #a78bfa; }
+  [data-cat='datos'] { --k: #22c55e; }
+  [data-cat='red'] { --k: #f59e0b; }
+  [data-cat='postura'] { --k: #2dd4bf; }
+  [data-cat='costos'] { --k: #facc15; }
+  [data-cat='abiertas'] { --k: #e879f9; }
+
+  /* ---------- Filtros ---------- */
+  .filtros { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1.6rem; }
+  .filtros[hidden] { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.42rem 0.85rem; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg-elev); color: var(--text-muted);
+    font: 550 0.9rem/1.2 inherit; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s, transform 0.2s var(--ease);
+  }
+  .chip:hover { color: var(--text); border-color: var(--k, var(--border-strong)); transform: translateY(-1px); }
+  .chip:focus-visible { outline: 2px solid var(--k, var(--accent)); outline-offset: 2px; }
+  .chip[aria-pressed='true'] {
+    color: var(--text);
+    border-color: var(--k, var(--accent));
+    background: color-mix(in srgb, var(--k, var(--accent)) 16%, var(--bg-elev));
+  }
+  .chip .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--k); }
+  .chip .n { font: 600 0.75rem/1 var(--ff-mono); color: var(--text-dim); }
+
+  .buscar {
+    position: relative; max-width: 420px;
+  }
+  .buscar svg {
+    position: absolute; left: 0.8rem; top: 50%; width: 17px; height: 17px;
+    transform: translateY(-50%); fill: var(--text-dim); pointer-events: none;
+  }
+  .buscar input {
+    width: 100%; padding: 0.6rem 0.9rem 0.6rem 2.3rem;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elev); color: var(--text); font: inherit; font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .buscar input::placeholder { color: var(--text-dim); }
+  .buscar input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .resultado { font-size: 0.8rem; color: var(--text-dim); }
+
+  /* ---------- Tarjetas ---------- */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.1rem;
+  }
+  .tool {
+    position: relative; isolation: isolate;
+    display: flex; flex-direction: column; gap: 0.55rem; min-width: 0;
+    padding: 1.15rem 1.15rem 1.05rem;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg-elev); overflow: hidden;
+    transition: transform 0.28s var(--ease), border-color 0.28s, box-shadow 0.28s;
+  }
+  .tool[hidden] { display: none; }
+  /* Barra de color arriba que se estira al pasar el cursor. */
+  .tool::before {
+    content: ''; position: absolute; inset: 0 auto auto 0; height: 3px; width: 34%;
+    background: var(--k); border-radius: 0 0 3px 0;
+    transition: width 0.4s var(--ease);
+  }
+  /* Brillo suave del color de la categoria, en la esquina. */
+  .tool::after {
+    content: ''; position: absolute; z-index: -1; inset: -40% -40% auto auto;
+    width: 70%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--k) 22%, transparent), transparent 70%);
+    opacity: 0; transform: scale(0.7);
+    transition: opacity 0.35s, transform 0.5s var(--ease);
+  }
+  .tool:hover, .tool:focus-within {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--k) 55%, var(--border));
+    box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--k) 60%, transparent);
+  }
+  .tool:hover::before, .tool:focus-within::before { width: 100%; }
+  .tool:hover::after, .tool:focus-within::after { opacity: 1; transform: scale(1); }
+
+  /* Entrada escalonada; --i lo pone el script por orden de aparicion. */
+  .tool.enter { animation: aparecer 0.5s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .cat { font: 600 0.7rem/1.2 var(--ff-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--k); }
+  .tipo {
+    flex: none; padding: 0.18rem 0.5rem; border-radius: 999px;
+    border: 1px solid var(--border); font: 550 0.7rem/1.2 var(--ff-mono); color: var(--text-dim);
+  }
+  .tipo[data-tipo='aws'] { color: #ff9900; border-color: color-mix(in srgb, #ff9900 35%, var(--border)); }
+
+  .tool h2 { font-size: 1.08rem; font-weight: 680; line-height: 1.3; }
+  .para { color: var(--text); font-size: 0.95rem; line-height: 1.5; }
+  .uso { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; }
+  .k {
+    display: block; margin-bottom: 0.15rem;
+    font: 600 0.68rem/1.2 var(--ff-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim);
+  }
+
+  .post {
+    margin-top: auto; padding-top: 0.7rem; border-top: 1px dashed var(--border);
+    display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 0.5rem;
+    text-decoration: none; font-size: 0.88rem;
+  }
+  .post .k { grid-column: 1 / -1; }
+  .post .t { color: var(--accent); line-height: 1.35; }
+  .post .arrow { color: var(--accent); transition: transform 0.25s var(--ease); }
+  .post:hover .t { text-decoration: underline; }
+  .post:hover .arrow { transform: translateX(4px); }
+
+  .vacio { margin-top: 1rem; color: var(--text-muted); }
+  .vacio[hidden] { display: none; }
+  .limpiar {
+    margin-left: 0.3rem; padding: 0; border: 0; background: none;
+    color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tool, .tool::before, .tool::after, .chip, .post .arrow { transition: none; }
+    .tool:hover, .tool:focus-within, .chip:hover { transform: none; }
+    .tool.enter { animation: none; }
+  }
+</style>

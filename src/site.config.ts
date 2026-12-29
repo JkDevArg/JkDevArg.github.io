@@ -30,6 +30,7 @@ export const CLOUD_KEYS = Object.keys(CLOUDS) as CloudKey[];
 
 export const NAV = [
   { label: 'Blog', href: '/blog/' },
+  { label: 'Herramientas', href: '/herramientas/' },
   { label: 'Videos', href: '/videos/' },
   { label: 'Charlas', href: '/charlas/' },
   { label: 'Sobre mí', href: '/sobre-mi/' },
