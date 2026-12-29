@@ -4,6 +4,7 @@
 // "Donde encontrarme" salen de SOCIAL en site.config.ts: anade ahi tu LinkedIn
 // y aparece solo. Las certificaciones se editan mas abajo, en este archivo.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CinematicaNubes from '../components/CinematicaNubes.astro';
 import { SITE, SOCIAL } from '../site.config';
 import '../styles/prose.css';
 ---
@@ -19,6 +20,8 @@ import '../styles/prose.css';
     <h1>{SITE.author}</h1>
     <p>{SITE.role}</p>
   </section>
+
+  <CinematicaNubes />
 
   <div class="container narrow prose">
     <p>
