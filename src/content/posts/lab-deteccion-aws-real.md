@@ -1,10 +1,9 @@
 ---
 title: "Del emulador a AWS real: tu primer laboratorio de detección con Terraform"
 description: "GuardDuty, EventBridge, SNS y una EC2 de blanco: un laboratorio de detección en tu cuenta de AWS que se levanta y destruye con Terraform, y sus trampas."
-date: 2026-12-29
+date: 2026-12-28
 cloud: aws
 tags: [AWS, GuardDuty, Detección, Terraform, Blue Team, Laboratorio]
-draft: true
 ---
 
 En [Prueba tu detección en local](/blog/probar-deteccion-en-local/) cerramos con una advertencia: el emulador te deja probar **la regla**, pero el camino completo —que la nube emita el evento, que llegue a algún lado y que alguien reciba la alerta— solo se valida en una cuenta real. Esta nota es ese siguiente paso: un laboratorio mínimo de detección en AWS que **te manda un correo cuando algo pasa**, que se levanta con `terraform apply` y desaparece con `terraform destroy`.

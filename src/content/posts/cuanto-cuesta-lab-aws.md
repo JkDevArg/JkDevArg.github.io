@@ -1,10 +1,9 @@
 ---
 title: "Cuánto cuesta de verdad un laboratorio de seguridad en AWS (y cómo saberlo sin pagar por mirar)"
 description: "Centavos por sesión si lo apagas, dólares si lo olvidas: cómo calcular el costo por hora, la trampa del free tier y cómo ver tu gasto sin pagar por mirar."
-date: 2026-12-30
+date: 2026-12-28
 cloud: aws
 tags: [AWS, FinOps, Costos, Billing, Laboratorio, GuardDuty]
-draft: true
 ---
 
 Cuando monté [mi primer laboratorio de detección en AWS](/blog/lab-deteccion-aws-real/) me hicieron la pregunta obvia: «¿si lo levanto me cuesta 3 dólares?». La respuesta corta es **no**: AWS cobra **por hora encendida**, y un laboratorio que levantas, usas y destruyes cuesta **centavos por sesión**. La respuesta larga tiene una trampa que me pilló a mí: creer que tenía free tier cuando no lo tenía.

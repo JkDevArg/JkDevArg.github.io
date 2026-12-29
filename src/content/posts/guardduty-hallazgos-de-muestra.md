@@ -1,10 +1,9 @@
 ---
 title: "Pedí 3 hallazgos de prueba a GuardDuty y me llegaron 382 correos"
 description: "create-sample-findings prueba tus alertas de GuardDuty... y puede llenar tu buzón. Qué pasó, cómo filtrarlo en EventBridge y el hallazgo real que apareció."
-date: 2026-12-31
+date: 2026-12-28
 cloud: aws
 tags: [AWS, GuardDuty, EventBridge, Detección, Blue Team, Lecciones]
-draft: true
 ---
 
 Con [el laboratorio de detección](/blog/lab-deteccion-aws-real/) ya montado —GuardDuty, una regla de EventBridge y un tema SNS que manda correos—, faltaba lo último: **probar que la alerta de verdad llega**. GuardDuty tiene un comando pensado justo para eso, que genera hallazgos de ejemplo sin atacar nada. Le pedí tres. Me llegaron **382 correos en un minuto**.
