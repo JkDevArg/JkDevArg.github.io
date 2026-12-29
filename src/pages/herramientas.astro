@@ -1,12 +1,12 @@
 ---
-// Pagina "Herramientas": servicios de AWS y herramientas abiertas de seguridad
+// Pagina "Herramientas": servicios de AWS, Google Cloud y Azure, y herramientas abiertas de seguridad
 // en tarjetas breves (para que sirve, cuando usarla, categoria). Los datos
 // viven en src/data/herramientas.ts. El filtro funciona con JS (script
 // empaquetado, compatible con la CSP); sin JS se ven todas las tarjetas.
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { postUrl } from '../lib/posts';
-import { HERRAMIENTAS, CATEGORIAS, TIPOS, type CategoriaKey } from '../data/herramientas';
+import { HERRAMIENTAS, CATEGORIAS, NUBES, type CategoriaKey, type NubeKey } from '../data/herramientas';
 
 // Enlaza el articulo solo si esta publicado (los borradores no salen en build).
 const items = await Promise.all(
@@ -18,32 +18,51 @@ const items = await Promise.all(
 );
 
 const catKeys = Object.keys(CATEGORIAS) as CategoriaKey[];
+const nubeKeys = Object.keys(NUBES) as NubeKey[];
 const counts = Object.fromEntries(catKeys.map((k) => [k, items.filter((h) => h.cat === k).length]));
+const countsNube = Object.fromEntries(nubeKeys.map((k) => [k, items.filter((h) => h.nube === k).length]));
 const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 ---
 
 <BaseLayout
   title="Herramientas"
-  description="Servicios de AWS y herramientas abiertas de seguridad en la nube, explicados en una línea: para qué sirve cada una y en qué categoría entra."
+  description="Servicios de seguridad de AWS, Google Cloud y Azure, y herramientas abiertas, en una línea: para qué sirve cada uno y en qué categoría entra."
   breadcrumbs={[{ name: 'Herramientas', path: '/herramientas/' }]}
 >
   <section class="container page-head">
     <p class="eyebrow">Herramientas</p>
     <h1>Caja de herramientas</h1>
-    <p>Los servicios de AWS y las herramientas abiertas que uso en los laboratorios, en una línea: para qué sirven y cuándo usarlas.</p>
+    <p>Los servicios de seguridad de AWS, Google Cloud y Azure, y las herramientas abiertas que uso en los laboratorios, en una línea: para qué sirven y cuándo usarlas.</p>
+    <p class="aviso">Las herramientas ofensivas (Pacu, CloudFox, ROADtools…) se usan solo en cuentas propias o con autorización escrita.</p>
   </section>
 
   <section class="container">
     <div class="filtros" id="filtros" hidden>
-      <div class="chips" role="group" aria-label="Filtrar por categoría">
-        <button type="button" class="chip" data-filtro="todas" aria-pressed="true">
-          Todas <span class="n">{items.length}</span>
-        </button>
-        {catKeys.map((k) => (
-          <button type="button" class="chip" data-filtro={k} data-cat={k} aria-pressed="false">
-            <span class="dot" aria-hidden="true"></span>{CATEGORIAS[k].corto} <span class="n">{counts[k]}</span>
+      <div class="fila">
+        <span class="lbl mono" id="lbl-nube">Nube</span>
+        <div class="chips" role="group" aria-labelledby="lbl-nube" data-grupo="nube">
+          <button type="button" class="chip" data-filtro="todas" aria-pressed="true">
+            Todas <span class="n">{items.length}</span>
           </button>
-        ))}
+          {nubeKeys.map((k) => (
+            <button type="button" class="chip" data-filtro={k} data-nube={k} aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span>{NUBES[k].corto} <span class="n">{countsNube[k]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="fila">
+        <span class="lbl mono" id="lbl-cat">Categoría</span>
+        <div class="chips" role="group" aria-labelledby="lbl-cat" data-grupo="cat">
+          <button type="button" class="chip" data-filtro="todas" aria-pressed="true">
+            Todas <span class="n">{items.length}</span>
+          </button>
+          {catKeys.map((k) => (
+            <button type="button" class="chip" data-filtro={k} data-cat={k} aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span>{CATEGORIAS[k].corto} <span class="n">{counts[k]}</span>
+            </button>
+          ))}
+        </div>
       </div>
       <div class="buscar">
         <label class="sr-only" for="q">Buscar herramienta</label>
@@ -58,11 +77,12 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
         <li
           class="tool"
           data-cat={h.cat}
-          data-buscar={quitarTildes([h.nombre, h.para, h.uso, CATEGORIAS[h.cat].label, TIPOS[h.tipo]].join(' '))}
+          data-nube-card={h.nube}
+          data-buscar={quitarTildes([h.nombre, h.para, h.uso, CATEGORIAS[h.cat].label, NUBES[h.nube].label].join(' '))}
         >
           <div class="top">
             <span class="cat">{CATEGORIAS[h.cat].label}</span>
-            <span class="tipo" data-tipo={h.tipo}>{TIPOS[h.tipo]}</span>
+            <span class="tipo" data-nube={h.nube}>{NUBES[h.nube].label}</span>
           </div>
           <h2>{h.nombre}</h2>
           <p class="para">{h.para}</p>
@@ -92,15 +112,27 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
   const vacio = document.getElementById('vacio');
   const limpiar = document.getElementById('limpiar');
 
+  type Grupo = 'nube' | 'cat';
+
   if (filtros && grid && q && resultado && vacio) {
-    const chips = [...filtros.querySelectorAll<HTMLButtonElement>('.chip')];
     const cards = [...grid.querySelectorAll<HTMLLIElement>('.tool')];
-    const validas = new Set(chips.map((c) => c.dataset.filtro));
+    const chipsDe = (g: Grupo) => [...filtros.querySelectorAll<HTMLButtonElement>(`[data-grupo="${g}"] .chip`)];
+    const chips: Record<Grupo, HTMLButtonElement[]> = { nube: chipsDe('nube'), cat: chipsDe('cat') };
+    const valorDe = (c: HTMLLIElement, g: Grupo) => (g === 'nube' ? c.dataset.nubeCard : c.dataset.cat);
     const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+    // Estado inicial desde la URL (?nube=gcp&cat=datos&q=llaves), validado contra los chips.
     const params = new URLSearchParams(location.search);
-    let cat = validas.has(params.get('cat') ?? '') ? (params.get('cat') as string) : 'todas';
+    const desdeUrl = (g: Grupo) => {
+      const v = params.get(g) ?? '';
+      return chips[g].some((ch) => ch.dataset.filtro === v) ? v : 'todas';
+    };
+    const estado: Record<Grupo, string> = { nube: desdeUrl('nube'), cat: desdeUrl('cat') };
     q.value = params.get('q') ?? '';
+
+    const pasa = (c: HTMLLIElement, texto: string, ignorar?: Grupo) =>
+      (['nube', 'cat'] as Grupo[]).every((g) => g === ignorar || estado[g] === 'todas' || valorDe(c, g) === estado[g]) &&
+      (!texto || (c.dataset.buscar ?? '').includes(texto));
 
     // Reinicia la animacion de entrada en las tarjetas visibles, escalonada.
     // style.setProperty usa el CSSOM, que la CSP permite (no es un atributo style).
@@ -115,32 +147,45 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
 
     const aplicar = (sincronizarUrl = true) => {
       const texto = norm(q.value);
-      const visibles: HTMLLIElement[] = [];
-      for (const c of cards) {
-        const ok = (cat === 'todas' || c.dataset.cat === cat) && (!texto || (c.dataset.buscar ?? '').includes(texto));
-        c.hidden = !ok;
-        if (ok) visibles.push(c);
+      const visibles = cards.filter((c) => pasa(c, texto));
+      for (const c of cards) c.hidden = !visibles.includes(c);
+
+      // Cada chip muestra cuantas quedarian al elegirlo, con el resto de filtros aplicados.
+      for (const g of ['nube', 'cat'] as Grupo[]) {
+        const base = cards.filter((c) => pasa(c, texto, g));
+        for (const ch of chips[g]) {
+          const f = ch.dataset.filtro;
+          ch.setAttribute('aria-pressed', String(f === estado[g]));
+          const n = f === 'todas' ? base.length : base.filter((c) => valorDe(c, g) === f).length;
+          const span = ch.querySelector('.n');
+          if (span) span.textContent = String(n);
+          ch.classList.toggle('cero', n === 0 && f !== estado[g]);
+        }
       }
-      for (const ch of chips) ch.setAttribute('aria-pressed', String(ch.dataset.filtro === cat));
+
       resultado.textContent = `${visibles.length} de ${cards.length} herramientas`;
       vacio.hidden = visibles.length > 0;
       animar(visibles);
 
       if (sincronizarUrl) {
         const u = new URL(location.href);
-        if (cat === 'todas') u.searchParams.delete('cat');
-        else u.searchParams.set('cat', cat);
+        for (const g of ['nube', 'cat'] as Grupo[]) {
+          if (estado[g] === 'todas') u.searchParams.delete(g);
+          else u.searchParams.set(g, estado[g]);
+        }
         if (texto) u.searchParams.set('q', q.value.trim());
         else u.searchParams.delete('q');
         history.replaceState(null, '', u);
       }
     };
 
-    for (const ch of chips) {
-      ch.addEventListener('click', () => {
-        cat = ch.dataset.filtro ?? 'todas';
-        aplicar();
-      });
+    for (const g of ['nube', 'cat'] as Grupo[]) {
+      for (const ch of chips[g]) {
+        ch.addEventListener('click', () => {
+          estado[g] = ch.dataset.filtro ?? 'todas';
+          aplicar();
+        });
+      }
     }
     let t: number | undefined;
     q.addEventListener('input', () => {
@@ -148,7 +193,8 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
       t = window.setTimeout(() => aplicar(), 120);
     });
     limpiar?.addEventListener('click', () => {
-      cat = 'todas';
+      estado.nube = 'todas';
+      estado.cat = 'todas';
       q.value = '';
       aplicar();
       q.focus();
@@ -169,6 +215,10 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
   [data-cat='postura'] { --k: #2dd4bf; }
   [data-cat='costos'] { --k: #facc15; }
   [data-cat='abiertas'] { --k: #e879f9; }
+  [data-nube='aws'] { --k: #ff9900; }
+  [data-nube='gcp'] { --k: #4c8bf5; }
+  [data-nube='azure'] { --k: #2f8fe0; }
+  [data-nube='abierta'] { --k: #e879f9; }
 
   /* ---------- Filtros ---------- */
   .filtros { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1.6rem; }
@@ -189,6 +239,18 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
     background: color-mix(in srgb, var(--k, var(--accent)) 16%, var(--bg-elev));
   }
   .chip .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--k); }
+  .chip.cero { opacity: 0.45; }
+
+  .fila { display: flex; align-items: flex-start; gap: 0.8rem; }
+  .lbl {
+    flex: none; width: 5.8rem; padding-top: 0.55rem;
+    font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim);
+  }
+  @media (max-width: 560px) {
+    .fila { flex-direction: column; gap: 0.4rem; }
+    .lbl { width: auto; padding-top: 0; }
+  }
+  .aviso { font-size: 0.9rem; color: var(--text-dim); }
   .chip .n { font: 600 0.75rem/1 var(--ff-mono); color: var(--text-dim); }
 
   .buscar {
@@ -260,7 +322,7 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
     flex: none; padding: 0.18rem 0.5rem; border-radius: 999px;
     border: 1px solid var(--border); font: 550 0.7rem/1.2 var(--ff-mono); color: var(--text-dim);
   }
-  .tipo[data-tipo='aws'] { color: #ff9900; border-color: color-mix(in srgb, #ff9900 35%, var(--border)); }
+  .tool .tipo { color: var(--k); border-color: color-mix(in srgb, var(--k) 35%, var(--border)); }
 
   .tool h2 { font-size: 1.08rem; font-weight: 680; line-height: 1.3; }
   .para { color: var(--text); font-size: 0.95rem; line-height: 1.5; }
