@@ -30,9 +30,10 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
   image="/og/herramientas.jpg"
   breadcrumbs={[{ name: 'Herramientas', path: '/herramientas/' }]}
 >
-  <section class="container page-head">
+  <section class="cabecera" data-cabecera>
+  <div class="container page-head">
     <p class="eyebrow">Herramientas</p>
-    <h1>Caja de herramientas</h1>
+    <h1>Caja de <span class="accent">herramientas</span></h1>
     <p>Los servicios de seguridad de AWS, Google Cloud y Azure, y las herramientas abiertas que uso en los laboratorios, en una línea: para qué sirven y cuándo usarlas.</p>
     <p class="aviso">Las herramientas ofensivas (Pacu, CloudFox, ROADtools…) se usan solo en cuentas propias o con autorización escrita.</p>
     <a class="jugar" href="/herramientas/memoria/">
@@ -42,6 +43,7 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
       <span class="jugar-txt"><strong>¿Te las sabes?</strong> Juega a emparejar cada servicio con lo que hace.</span>
       <span class="jugar-flecha" aria-hidden="true">→</span>
     </a>
+  </div>
   </section>
 
   <section class="container">
@@ -153,7 +155,7 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
       visibles.forEach((c) => c.classList.add('enter'));
     };
 
-    const aplicar = (sincronizarUrl = true) => {
+    const aplicar = (sincronizarUrl = true, animarCards = true) => {
       const texto = norm(q.value);
       const visibles = cards.filter((c) => pasa(c, texto));
       for (const c of cards) c.hidden = !visibles.includes(c);
@@ -173,7 +175,8 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
 
       resultado.textContent = `${visibles.length} de ${cards.length} herramientas`;
       vacio.hidden = visibles.length > 0;
-      animar(visibles);
+      // Al cargar no se anima aqui: las tarjetas aparecen al hacer scroll (CSS).
+      if (animarCards) animar(visibles);
 
       if (sincronizarUrl) {
         const u = new URL(location.href);
@@ -208,8 +211,41 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
       q.focus();
     });
 
+    // Terminada la entrada por filtro, la tarjeta vuelve a la animacion de scroll.
+    grid.addEventListener('animationend', (e) => {
+      const el = e.target as HTMLElement;
+      if (e.animationName === 'aparecer' && el.classList.contains('tool')) el.classList.remove('enter');
+    });
+
     filtros.hidden = false;
-    aplicar(false);
+    aplicar(false, false);
+  }
+
+  // Brillo que sigue al cursor en cabecera y tarjetas (--hx/--hy y --mx/--my por
+  // el CSSOM, permitido por la CSP).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const cabecera = document.querySelector<HTMLElement>('[data-cabecera]');
+    cabecera?.addEventListener(
+      'pointermove',
+      (e) => {
+        const r = cabecera.getBoundingClientRect();
+        cabecera.classList.add('sigue');
+        cabecera.style.setProperty('--hx', `${e.clientX - r.left}px`);
+        cabecera.style.setProperty('--hy', `${e.clientY - r.top}px`);
+      },
+      { passive: true },
+    );
+    document.getElementById('grid')?.addEventListener(
+      'pointermove',
+      (e) => {
+        const card = (e.target as Element | null)?.closest<HTMLElement>('.tool');
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      },
+      { passive: true },
+    );
   }
 </script>
 
@@ -326,13 +362,11 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
     background: var(--k); border-radius: 0 0 3px 0;
     transition: width 0.4s var(--ease);
   }
-  /* Brillo suave del color de la categoria, en la esquina. */
+  /* Brillo del color de la categoria que sigue al cursor (en la esquina si no hay cursor). */
   .tool::after {
-    content: ''; position: absolute; z-index: -1; inset: -40% -40% auto auto;
-    width: 70%; aspect-ratio: 1; border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--k) 22%, transparent), transparent 70%);
-    opacity: 0; transform: scale(0.7);
-    transition: opacity 0.35s, transform 0.5s var(--ease);
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background: radial-gradient(300px circle at var(--mx, 90%) var(--my, 0%), color-mix(in srgb, var(--k) 20%, transparent), transparent 65%);
+    opacity: 0; transition: opacity 0.35s;
   }
   .tool:hover, .tool:focus-within {
     transform: translateY(-4px);
@@ -340,13 +374,41 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
     box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--k) 60%, transparent);
   }
   .tool:hover::before, .tool:focus-within::before { width: 100%; }
-  .tool:hover::after, .tool:focus-within::after { opacity: 1; transform: scale(1); }
+  .tool:hover::after, .tool:focus-within::after { opacity: 1; }
 
-  /* Entrada escalonada; --i lo pone el script por orden de aparicion. */
-  .tool.enter { animation: aparecer 0.5s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+  /* Entradas: al hacer scroll (CSS) y al filtrar (clase .enter, escalonada con --i).
+     Animan translate/scale y no transform, para no anular la elevacion del hover.
+     Propiedades sueltas: el minificador descarta el atajo con animation-timeline. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .tool {
+        animation-name: revelar;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range-start: entry 0%;
+        animation-range-end: cover 20%;
+      }
+    }
+    .tool.enter {
+      animation-name: aparecer;
+      animation-duration: 0.5s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-fill-mode: both;
+      animation-delay: calc(var(--i, 0) * 35ms);
+      animation-timeline: auto;
+      animation-range-start: normal;
+      animation-range-end: normal;
+    }
+  }
   @keyframes aparecer {
-    from { opacity: 0; transform: translateY(14px) scale(0.98); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; translate: 0 14px; scale: 0.98; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  @keyframes revelar {
+    from { opacity: 0; translate: 0 30px; scale: 0.96; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
   }
 
   .top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
@@ -381,6 +443,81 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
   .limpiar {
     margin-left: 0.3rem; padding: 0; border: 0; background: none;
     color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline;
+  }
+
+  /* ---------- Cabecera animada (mismo estilo que la portada) ---------- */
+  @property --hx { syntax: '<length-percentage>'; inherits: true; initial-value: 75%; }
+  @property --hy { syntax: '<length-percentage>'; inherits: true; initial-value: 40%; }
+  .cabecera {
+    position: relative; isolation: isolate; overflow: hidden;
+    transition: --hx 0.5s cubic-bezier(0.22, 1, 0.36, 1), --hy 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cabecera::before {
+    content: ''; position: absolute; z-index: -2; inset: -30% -10% -10%;
+    background:
+      radial-gradient(30rem 16rem at 10% 35%, rgb(244 63 94 / 0.1), transparent 70%),
+      radial-gradient(28rem 16rem at 55% 15%, rgb(56 189 248 / 0.11), transparent 70%),
+      radial-gradient(26rem 16rem at 92% 45%, rgb(34 197 94 / 0.09), transparent 70%);
+  }
+  .cabecera::after {
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000, transparent 72%);
+    mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000, transparent 72%);
+  }
+  .accent { color: var(--accent); }
+
+  /* El boton del juego: un destello lo recorre cada pocos segundos. */
+  .jugar { position: relative; overflow: hidden; }
+  .jugar::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--accent) 30%, transparent) 50%, transparent 65%);
+    translate: -100% 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-head > *, .filtros .fila, .filtros .buscar { animation: subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-head > :nth-child(2) { animation-delay: 0.08s; }
+    .page-head > :nth-child(3) { animation-delay: 0.16s; }
+    .page-head > :nth-child(4) { animation-delay: 0.22s; }
+    .page-head > :nth-child(5) { animation-delay: 0.3s; }
+    .filtros .fila:nth-child(1) { animation-delay: 0.36s; }
+    .filtros .fila:nth-child(2) { animation-delay: 0.42s; }
+    .filtros .buscar { animation-delay: 0.48s; }
+
+    .cabecera::before { animation: aurora 18s ease-in-out infinite alternate; }
+    .cabecera:not(.sigue) { animation: deriva 14s ease-in-out infinite alternate; }
+    .accent {
+      background: linear-gradient(90deg, var(--accent), #f43f5e 25%, #a78bfa 50%, #22c55e 75%, var(--accent));
+      background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: brillo 9s linear infinite;
+    }
+    .jugar::after { animation: destello 5s ease-in-out 1.2s infinite; }
+  }
+  /* translate (no transform): asi la elevacion del hover sigue funcionando. */
+  @keyframes subir {
+    from { opacity: 0; translate: 0 20px; filter: blur(6px); }
+    to { opacity: 1; translate: 0 0; filter: none; }
+  }
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(4%, 3%, 0) scale(1.08); }
+    100% { transform: translate3d(-3%, 5%, 0) scale(1.04); }
+  }
+  @keyframes deriva {
+    0% { --hx: 75%; --hy: 35%; }
+    50% { --hx: 45%; --hy: 65%; }
+    100% { --hx: 88%; --hy: 55%; }
+  }
+  @keyframes brillo { to { background-position: 200% 0; } }
+  @keyframes destello {
+    0%, 70% { translate: -100% 0; }
+    100% { translate: 100% 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
