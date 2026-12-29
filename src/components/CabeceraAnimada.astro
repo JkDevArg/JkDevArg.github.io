@@ -1,0 +1,102 @@
+---
+// Cabecera de pagina animada (Herramientas, Videos, Charlas): auroras de color
+// que se mueven despacio, una cuadricula que aparece alrededor del cursor, la
+// palabra en <span class="accent"> con un degradado animado y el contenido
+// entrando escalonado. Sin estilos en linea (CSP): el cursor se pasa por el
+// CSSOM desde un script empaquetado. Con "reducir movimiento" no se anima nada.
+interface Props {
+  /** Paleta de las auroras y del degradado del titulo. */
+  tono?: 'herramientas' | 'videos' | 'charlas';
+}
+const { tono = 'herramientas' } = Astro.props;
+---
+
+<section class="cabecera" data-cabecera data-tono={tono}>
+  <div class="container page-head">
+    <slot />
+  </div>
+</section>
+
+<script>
+  // Solo con raton: en pantallas tactiles la cuadricula deriva sola.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const cabecera = document.querySelector<HTMLElement>('[data-cabecera]');
+    cabecera?.addEventListener(
+      'pointermove',
+      (e) => {
+        const r = cabecera.getBoundingClientRect();
+        cabecera.classList.add('sigue');
+        cabecera.style.setProperty('--hx', `${e.clientX - r.left}px`);
+        cabecera.style.setProperty('--hy', `${e.clientY - r.top}px`);
+      },
+      { passive: true },
+    );
+  }
+</script>
+
+<style>
+  @property --hx { syntax: '<length-percentage>'; inherits: true; initial-value: 75%; }
+  @property --hy { syntax: '<length-percentage>'; inherits: true; initial-value: 40%; }
+
+  /* --a1..--a3: colores de las auroras; --g2: el del centro del degradado del titulo. */
+  [data-tono='herramientas'] { --a1: #f43f5e; --a2: #38bdf8; --a3: #22c55e; --g2: #a78bfa; }
+  [data-tono='videos'] { --a1: #ff0033; --a2: #a78bfa; --a3: #f59e0b; --g2: #a78bfa; }
+  [data-tono='charlas'] { --a1: #22c55e; --a2: #facc15; --a3: #38bdf8; --g2: #facc15; }
+
+  .cabecera {
+    position: relative; isolation: isolate; overflow: hidden;
+    transition: --hx 0.5s cubic-bezier(0.22, 1, 0.36, 1), --hy 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cabecera::before {
+    content: ''; position: absolute; z-index: -2; inset: -30% -10% -10%;
+    background:
+      radial-gradient(30rem 16rem at 10% 35%, color-mix(in srgb, var(--a1) 10%, transparent), transparent 70%),
+      radial-gradient(28rem 16rem at 55% 15%, color-mix(in srgb, var(--a2) 11%, transparent), transparent 70%),
+      radial-gradient(26rem 16rem at 92% 45%, color-mix(in srgb, var(--a3) 9%, transparent), transparent 70%);
+  }
+  .cabecera::after {
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000, transparent 72%);
+    mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000, transparent 72%);
+  }
+  .page-head :global(.accent) { color: var(--accent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-head > :global(*) { animation: cab-subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-head > :global(:nth-child(2)) { animation-delay: 0.08s; }
+    .page-head > :global(:nth-child(3)) { animation-delay: 0.16s; }
+    .page-head > :global(:nth-child(4)) { animation-delay: 0.22s; }
+    .page-head > :global(:nth-child(5)) { animation-delay: 0.3s; }
+    .page-head > :global(:nth-child(6)) { animation-delay: 0.36s; }
+
+    .cabecera::before { animation: cab-aurora 18s ease-in-out infinite alternate; }
+    .cabecera:not(.sigue) { animation: cab-deriva 14s ease-in-out infinite alternate; }
+    .page-head :global(.accent) {
+      background: linear-gradient(90deg, var(--accent), var(--a1) 25%, var(--g2) 50%, var(--a3) 75%, var(--accent));
+      background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: cab-brillo 9s linear infinite;
+    }
+  }
+  /* translate (no transform): asi la elevacion del hover de lo que entra sigue funcionando. */
+  @keyframes cab-subir {
+    from { opacity: 0; translate: 0 20px; filter: blur(6px); }
+    to { opacity: 1; translate: 0 0; filter: none; }
+  }
+  @keyframes cab-aurora {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(4%, 3%, 0) scale(1.08); }
+    100% { transform: translate3d(-3%, 5%, 0) scale(1.04); }
+  }
+  @keyframes cab-deriva {
+    0% { --hx: 75%; --hy: 35%; }
+    50% { --hx: 45%; --hy: 65%; }
+    100% { --hx: 88%; --hy: 55%; }
+  }
+  @keyframes cab-brillo { to { background-position: 200% 0; } }
+</style>

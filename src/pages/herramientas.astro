@@ -5,6 +5,7 @@
 // empaquetado, compatible con la CSP); sin JS se ven todas las tarjetas.
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CabeceraAnimada from '../components/CabeceraAnimada.astro';
 import { postUrl } from '../lib/posts';
 import { HERRAMIENTAS, CATEGORIAS, NUBES, type CategoriaKey, type NubeKey } from '../data/herramientas';
 
@@ -30,8 +31,7 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
   image="/og/herramientas.jpg"
   breadcrumbs={[{ name: 'Herramientas', path: '/herramientas/' }]}
 >
-  <section class="cabecera" data-cabecera>
-  <div class="container page-head">
+  <CabeceraAnimada tono="herramientas">
     <p class="eyebrow">Herramientas</p>
     <h1>Caja de <span class="accent">herramientas</span></h1>
     <p>Los servicios de seguridad de AWS, Google Cloud y Azure, y las herramientas abiertas que uso en los laboratorios, en una línea: para qué sirven y cuándo usarlas.</p>
@@ -43,8 +43,7 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
       <span class="jugar-txt"><strong>¿Te las sabes?</strong> Juega a emparejar cada servicio con lo que hace.</span>
       <span class="jugar-flecha" aria-hidden="true">→</span>
     </a>
-  </div>
-  </section>
+  </CabeceraAnimada>
 
   <section class="container">
     <div class="filtros" id="filtros" hidden>
@@ -221,20 +220,9 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
     aplicar(false, false);
   }
 
-  // Brillo que sigue al cursor en cabecera y tarjetas (--hx/--hy y --mx/--my por
-  // el CSSOM, permitido por la CSP).
+  // Brillo que sigue al cursor en las tarjetas (--mx/--my por el CSSOM,
+  // permitido por la CSP). El de la cabecera esta en CabeceraAnimada.astro.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const cabecera = document.querySelector<HTMLElement>('[data-cabecera]');
-    cabecera?.addEventListener(
-      'pointermove',
-      (e) => {
-        const r = cabecera.getBoundingClientRect();
-        cabecera.classList.add('sigue');
-        cabecera.style.setProperty('--hx', `${e.clientX - r.left}px`);
-        cabecera.style.setProperty('--hy', `${e.clientY - r.top}px`);
-      },
-      { passive: true },
-    );
     document.getElementById('grid')?.addEventListener(
       'pointermove',
       (e) => {
@@ -445,33 +433,8 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
     color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline;
   }
 
-  /* ---------- Cabecera animada (mismo estilo que la portada) ---------- */
-  @property --hx { syntax: '<length-percentage>'; inherits: true; initial-value: 75%; }
-  @property --hy { syntax: '<length-percentage>'; inherits: true; initial-value: 40%; }
-  .cabecera {
-    position: relative; isolation: isolate; overflow: hidden;
-    transition: --hx 0.5s cubic-bezier(0.22, 1, 0.36, 1), --hy 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .cabecera::before {
-    content: ''; position: absolute; z-index: -2; inset: -30% -10% -10%;
-    background:
-      radial-gradient(30rem 16rem at 10% 35%, rgb(244 63 94 / 0.1), transparent 70%),
-      radial-gradient(28rem 16rem at 55% 15%, rgb(56 189 248 / 0.11), transparent 70%),
-      radial-gradient(26rem 16rem at 92% 45%, rgb(34 197 94 / 0.09), transparent 70%);
-  }
-  .cabecera::after {
-    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-    background-image:
-      linear-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px);
-    background-size: 44px 44px;
-    background-position: -1px -1px;
-    -webkit-mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000, transparent 72%);
-    mask-image: radial-gradient(340px circle at var(--hx) var(--hy), #000, transparent 72%);
-  }
-  .accent { color: var(--accent); }
-
-  /* El boton del juego: un destello lo recorre cada pocos segundos. */
+  /* La cabecera animada vive en CabeceraAnimada.astro. Aqui: los filtros entran
+     despues de ella y el boton del juego tiene un destello cada pocos segundos. */
   .jugar { position: relative; overflow: hidden; }
   .jugar::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -480,23 +443,10 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .page-head > *, .filtros .fila, .filtros .buscar { animation: subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .page-head > :nth-child(2) { animation-delay: 0.08s; }
-    .page-head > :nth-child(3) { animation-delay: 0.16s; }
-    .page-head > :nth-child(4) { animation-delay: 0.22s; }
-    .page-head > :nth-child(5) { animation-delay: 0.3s; }
+    .filtros .fila, .filtros .buscar { animation: subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .filtros .fila:nth-child(1) { animation-delay: 0.36s; }
     .filtros .fila:nth-child(2) { animation-delay: 0.42s; }
     .filtros .buscar { animation-delay: 0.48s; }
-
-    .cabecera::before { animation: aurora 18s ease-in-out infinite alternate; }
-    .cabecera:not(.sigue) { animation: deriva 14s ease-in-out infinite alternate; }
-    .accent {
-      background: linear-gradient(90deg, var(--accent), #f43f5e 25%, #a78bfa 50%, #22c55e 75%, var(--accent));
-      background-size: 200% 100%;
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      animation: brillo 9s linear infinite;
-    }
     .jugar::after { animation: destello 5s ease-in-out 1.2s infinite; }
   }
   /* translate (no transform): asi la elevacion del hover sigue funcionando. */
@@ -504,17 +454,6 @@ const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
     from { opacity: 0; translate: 0 20px; filter: blur(6px); }
     to { opacity: 1; translate: 0 0; filter: none; }
   }
-  @keyframes aurora {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(4%, 3%, 0) scale(1.08); }
-    100% { transform: translate3d(-3%, 5%, 0) scale(1.04); }
-  }
-  @keyframes deriva {
-    0% { --hx: 75%; --hy: 35%; }
-    50% { --hx: 45%; --hy: 65%; }
-    100% { --hx: 88%; --hy: 55%; }
-  }
-  @keyframes brillo { to { background-position: 200% 0; } }
   @keyframes destello {
     0%, 70% { translate: -100% 0; }
     100% { translate: 100% 0; }

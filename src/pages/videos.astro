@@ -6,6 +6,7 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CabeceraAnimada from '../components/CabeceraAnimada.astro';
 import { getVideos, youtubeWatch, formatDate, isoDate, postUrl } from '../lib/posts';
 import { SITE, STREAMS, CLOUDS } from '../site.config';
 
@@ -25,11 +26,11 @@ const posts = await Promise.all(
   image="/og/videos.jpg"
   breadcrumbs={[{ name: 'Videos', path: '/videos/' }]}
 >
-  <section class="container page-head">
+  <CabeceraAnimada tono="videos">
     <p class="eyebrow">Videos</p>
-    <h1>Videos y directos</h1>
+    <h1>Videos y <span class="accent">directos</span></h1>
     <p>Los mismos laboratorios del blog, pero viéndolos correr. En diferido por YouTube y en vivo cuando toca romper algo en directo.</p>
-  </section>
+  </CabeceraAnimada>
 
   {STREAMS.length > 0 && (
     <section class="container block">
@@ -50,10 +51,16 @@ const posts = await Promise.all(
   <section class="container block">
     {STREAMS.length > 0 && <h2 class="section-title">Videos</h2>}
     {videos.length === 0 ? (
-      <p class="empty">
-        Estoy preparando los primeros videos. Mientras tanto, cada laboratorio está escrito paso a paso en el <a href="/blog/">blog</a>.
-        {STREAMS.length === 0 && ' Pronto también en directo.'}
-      </p>
+      <div class="empty">
+        <span class="pronto" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+        <p>
+          <strong>Pronto, los primeros videos.</strong>
+          Mientras tanto, cada laboratorio está escrito paso a paso en el <a href="/blog/">blog</a>.
+          {STREAMS.length === 0 && ' Pronto también en directo.'}
+        </p>
+      </div>
     ) : (
       <ol role="list" class="videos">
         {videos.map((v, i) => {
@@ -94,48 +101,91 @@ const posts = await Promise.all(
   .block { margin-top: clamp(28px, 5vw, 44px); }
   .section-title { font-size: 1.15rem; font-weight: 650; }
   .muted { color: var(--text-muted); }
-  .empty { max-width: var(--narrow); font-size: 1.05rem; color: var(--text-muted); }
 
+  /* ---------- Canales en vivo ---------- */
   .streams { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; margin-top: 0.9rem; }
   .stream {
     display: inline-flex; align-items: center; gap: 0.55rem;
     padding: 0.5rem 0.95rem; border: 1px solid var(--border); border-radius: 999px;
     background: var(--bg-elev); text-decoration: none; font-weight: 550; font-size: 0.95rem;
-    transition: border-color 0.2s, color 0.2s;
+    transition: border-color 0.2s, color 0.2s, transform 0.25s var(--ease), box-shadow 0.25s;
   }
-  .stream:hover { border-color: var(--p); color: var(--p); }
-  .stream .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--p, var(--accent)); }
-  .stream .ext { color: var(--text-dim); }
+  .stream:hover, .stream:focus-visible {
+    border-color: var(--p); color: var(--p); transform: translateY(-2px);
+    box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--p) 85%, transparent);
+  }
+  /* Punto "en vivo" con un anillo que late. */
+  .stream .live-dot { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--p, var(--accent)); }
+  .stream .live-dot::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--p, var(--accent)); opacity: 0;
+  }
+  .stream .ext { color: var(--text-dim); transition: translate 0.25s var(--ease); }
+  .stream:hover .ext { translate: 2px -2px; }
   .stream[data-platform='youtube'] { --p: #ff0033; }
   .stream[data-platform='twitch'] { --p: #9146ff; }
   .stream[data-platform='kick'] { --p: #53fc18; }
 
+  /* ---------- Sin videos todavia ---------- */
+  .empty {
+    display: flex; align-items: center; gap: 1.1rem; max-width: var(--narrow);
+    margin-top: 1rem; padding: 1.1rem 1.25rem;
+    border: 1px dashed var(--border-strong); border-radius: var(--radius);
+    background: var(--bg-elev); color: var(--text-muted); font-size: 1.02rem;
+  }
+  .empty strong { display: block; color: var(--text); }
+  .pronto {
+    position: relative; flex: none; display: grid; place-items: center;
+    width: 52px; height: 52px; border-radius: 999px;
+    background: color-mix(in srgb, #ff0033 16%, var(--bg-elev));
+    border: 1px solid color-mix(in srgb, #ff0033 45%, var(--border));
+  }
+  .pronto svg { width: 22px; height: 22px; fill: #ff0033; translate: 1px 0; }
+  .pronto::before, .pronto::after {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit;
+    border: 1px solid #ff0033; opacity: 0;
+  }
+
+  /* ---------- Videos ---------- */
   .videos {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 1.5rem 1.4rem; margin-top: 1.2rem;
   }
-  .card { display: flex; flex-direction: column; min-width: 0; }
+  .card { display: flex; flex-direction: column; min-width: 0; transition: transform 0.3s var(--ease); }
+  .card:hover, .card:focus-within { transform: translateY(-4px); }
 
   .thumb {
     position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
     border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    transition: border-color 0.3s, box-shadow 0.3s;
   }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .card:hover .thumb, .card:focus-within .thumb {
+    border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, var(--border));
+    box-shadow: 0 16px 36px -20px color-mix(in srgb, var(--c, var(--accent)) 70%, transparent);
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.5s var(--ease); }
+  .card:hover .thumb img { scale: 1.05; }
   .ph {
     position: absolute; inset: 0;
     background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--accent)) 28%, var(--bg-elev)), var(--bg-elev));
+    transition: scale 0.5s var(--ease);
   }
+  .card:hover .ph { scale: 1.05; }
   .play {
     position: absolute; inset: 0; margin: auto; width: 56px; height: 56px;
     display: grid; place-items: center; border-radius: 999px;
     background: color-mix(in srgb, var(--bg) 70%, transparent);
     border: 1px solid var(--border-strong);
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    transition: background-color 0.2s, border-color 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, scale 0.3s var(--ease);
   }
-  .play svg { width: 26px; height: 26px; fill: var(--text); }
-  .thumb:hover .play { background: var(--c, var(--accent)); border-color: transparent; }
-  .thumb:hover .play svg { fill: #fff; }
+  .play::after {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit;
+    border: 2px solid var(--c, var(--accent)); opacity: 0;
+  }
+  .play svg { width: 26px; height: 26px; fill: var(--text); translate: 1px 0; }
+  .card:hover .play { scale: 1.12; background: var(--c, var(--accent)); border-color: transparent; }
+  .card:hover .play svg { fill: #fff; }
   .dur {
     position: absolute; right: 8px; bottom: 8px; padding: 0.12rem 0.42rem;
     border-radius: 6px; background: rgb(0 0 0 / 0.78); color: #fff; font-size: 0.78rem;
@@ -143,15 +193,67 @@ const posts = await Promise.all(
 
   .meta { padding: 0.8rem 0.15rem 0; display: flex; flex-direction: column; gap: 0.32rem; }
   .badge {
-    align-self: flex-start; font: 600 0.72rem/1 var(--ff-mono);
+    align-self: flex-start; font-family: var(--ff-mono); font-size: 0.72rem; font-weight: 600; line-height: 1;
     letter-spacing: 0.05em; text-transform: uppercase; color: var(--c, var(--accent));
   }
   .meta h3 { font-size: 1.05rem; font-weight: 640; line-height: 1.35; }
-  .meta h3 a { text-decoration: none; }
-  .meta h3 a:hover { color: var(--c, var(--accent)); }
+  .meta h3 a { text-decoration: none; transition: color 0.2s; }
+  .meta h3 a:hover, .card:hover .meta h3 a { color: var(--c, var(--accent)); }
   .meta .muted { font-size: 0.95rem; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin-top: 0.15rem; font-size: 0.9rem; }
   .row time { color: var(--text-dim); }
   .link { color: var(--accent); text-decoration: none; }
   .link:hover { text-decoration: underline; }
+
+  /* ---------- Movimiento ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Las secciones entran despues de la cabecera; los canales, uno tras otro. */
+    .block { animation: v-subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+    .block + .block { animation-delay: 0.4s; }
+    .streams li { animation: v-subir 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 0.45s; }
+    .streams li:nth-child(2) { animation-delay: 0.52s; }
+    .streams li:nth-child(3) { animation-delay: 0.59s; }
+
+    .stream .live-dot::after { animation: latido 1.8s ease-out infinite; }
+    .pronto::before { animation: onda 2.4s ease-out infinite; }
+    .pronto::after { animation: onda 2.4s ease-out 1.2s infinite; }
+    .card:hover .play::after { animation: onda 1.4s ease-out infinite; }
+
+    /* Cada video aparece al entrar en pantalla. Propiedades sueltas: el
+       minificador descarta el atajo junto con animation-timeline. */
+    @supports (animation-timeline: view()) {
+      .card {
+        animation-name: v-revelar;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range-start: entry 0%;
+        animation-range-end: cover 22%;
+      }
+    }
+  }
+  /* translate/scale (no transform): asi la elevacion del hover sigue funcionando. */
+  @keyframes v-subir {
+    from { opacity: 0; translate: 0 18px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes v-revelar {
+    from { opacity: 0; translate: 0 30px; scale: 0.96; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  @keyframes latido {
+    0% { opacity: 0.7; scale: 1; }
+    100% { opacity: 0; scale: 3; }
+  }
+  @keyframes onda {
+    0% { opacity: 0.6; scale: 1; }
+    100% { opacity: 0; scale: 1.6; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stream, .card, .thumb img, .ph, .play, .stream .ext { transition: none; }
+    .stream:hover, .card:hover, .card:focus-within { transform: none; }
+    .card:hover .thumb img, .card:hover .ph, .card:hover .play { scale: none; }
+  }
 </style>

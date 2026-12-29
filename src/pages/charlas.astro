@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CabeceraAnimada from '../components/CabeceraAnimada.astro';
 import { formatDate, getTalks, isoDate, postUrl } from '../lib/posts';
 import { SITE } from '../site.config';
 
@@ -20,14 +21,14 @@ const posts = await Promise.all(
   image="/og/charlas.jpg"
   breadcrumbs={[{ name: 'Charlas', path: '/charlas/' }]}
 >
-  <section class="container page-head">
+  <CabeceraAnimada tono="charlas">
     <p class="eyebrow">Charlas</p>
-    <h1>Charlas y capacitaciones</h1>
+    <h1>Charlas y <span class="accent">capacitaciones</span></h1>
     <p>Cada charla con su material: slides, grabación cuando la hay y el artículo que la amplía.</p>
-  </section>
+  </CabeceraAnimada>
 
   <section class="container">
-    <ol role="list" class="talks">
+    <ol role="list" class="talks" id="talks">
       {talks.map((t, i) => {
         const post = posts[i];
         return (
@@ -51,13 +52,133 @@ const posts = await Promise.all(
   </section>
 </BaseLayout>
 
+<script>
+  // Brillo que sigue al cursor en cada charla (--mx/--my por el CSSOM, permitido por la CSP).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.getElementById('talks')?.addEventListener(
+      'pointermove',
+      (e) => {
+        const li = (e.target as Element | null)?.closest<HTMLElement>('.talks > li');
+        if (!li) return;
+        const r = li.getBoundingClientRect();
+        li.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        li.style.setProperty('--my', `${e.clientY - r.top}px`);
+      },
+      { passive: true },
+    );
+  }
+</script>
+
 <style>
-  .talks { display: grid; gap: 14px; max-width: var(--narrow); }
-  .talks li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); }
-  time { font-size: 0.85rem; color: var(--text-dim); padding-top: 0.2rem; }
+  /* Linea de tiempo: un riel vertical a la izquierda y un punto por charla que
+     se enciende al entrar en pantalla. --k es el color de la pagina. */
+  .talks {
+    --k: #22c55e; --riel: 1.9rem;
+    position: relative; display: grid; gap: 14px; max-width: var(--narrow);
+    padding-left: var(--riel);
+  }
+  .talks::before {
+    content: ''; position: absolute; left: calc(var(--riel) / 2 - 1px); top: 10px; bottom: 10px; width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--k) 70%, transparent), color-mix(in srgb, var(--k) 25%, var(--border)) 60%, transparent);
+  }
+  .talks li {
+    position: relative; isolation: isolate;
+    display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 18px 20px;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev);
+    transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+  }
+  /* El punto del riel. */
+  .talks li::before {
+    content: ''; position: absolute; top: 24px; left: calc(var(--riel) / -2 - 6px);
+    width: 12px; height: 12px; border-radius: 999px; box-sizing: border-box;
+    border: 2px solid var(--k); background: var(--bg);
+    box-shadow: 0 0 0 4px var(--bg), 0 0 14px color-mix(in srgb, var(--k) 70%, transparent);
+    transition: background-color 0.3s, scale 0.3s var(--ease);
+  }
+  /* Brillo que sigue al cursor (en la esquina si no hay cursor). */
+  .talks li::after {
+    content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(320px circle at var(--mx, 85%) var(--my, 0%), color-mix(in srgb, var(--k) 16%, transparent), transparent 65%);
+    opacity: 0; transition: opacity 0.35s;
+  }
+  .talks li:hover, .talks li:focus-within {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--k) 50%, var(--border));
+    box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--k) 65%, transparent);
+  }
+  .talks li:hover::before, .talks li:focus-within::before { background: var(--k); scale: 1.2; }
+  .talks li:hover::after, .talks li:focus-within::after { opacity: 1; }
+
+  time { font-size: 0.85rem; color: var(--text-dim); padding-top: 0.2rem; transition: color 0.3s; }
+  .talks li:hover time { color: var(--k); }
   h2 { font-size: 1.15rem; font-weight: 650; line-height: 1.4; }
   .muted { margin-top: 0.3rem; font-size: 0.95rem; }
   .summary { margin-top: 0.6rem; font-size: 0.97rem; }
   .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 0.7rem; font-size: 0.95rem; }
-  @media (max-width: 560px) { .talks li { grid-template-columns: 1fr; gap: 0.4rem; } }
+  /* Subrayado que se dibuja de izquierda a derecha. */
+  .links .link {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s var(--ease);
+  }
+  .links .link:hover, .links .link:focus-visible { background-size: 100% 1px; }
+
+  @media (max-width: 560px) {
+    .talks { --riel: 1.4rem; }
+    .talks li { grid-template-columns: 1fr; gap: 0.4rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .talks { animation: c-subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+    @supports (animation-timeline: view()) {
+      /* Cada charla aparece al hacer scroll y su punto se enciende. Propiedades
+         sueltas: el minificador descarta el atajo junto con animation-timeline. */
+      .talks li {
+        animation-name: c-revelar;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range-start: entry 0%;
+        animation-range-end: cover 25%;
+      }
+      .talks li::before {
+        animation-name: c-encender;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range-start: entry 40%;
+        animation-range-end: cover 35%;
+      }
+    }
+    .talks::before {
+      background-size: 100% 200%;
+      animation: c-fluir 6s ease-in-out infinite alternate;
+    }
+  }
+  /* translate/scale (no transform): asi la elevacion del hover sigue funcionando. */
+  @keyframes c-subir {
+    from { opacity: 0; translate: 0 18px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes c-revelar {
+    from { opacity: 0; translate: 0 24px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes c-encender {
+    from { box-shadow: 0 0 0 4px var(--bg), 0 0 0 transparent; border-color: var(--border-strong); }
+    to { box-shadow: 0 0 0 4px var(--bg), 0 0 14px color-mix(in srgb, var(--k) 70%, transparent); border-color: var(--k); }
+  }
+  @keyframes c-fluir {
+    from { background-position: 0 0; }
+    to { background-position: 0 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .talks li, .talks li::before, .links .link { transition: none; }
+    .talks li:hover, .talks li:focus-within { transform: none; }
+    .talks li:hover::before { scale: none; }
+  }
 </style>
