@@ -76,6 +76,9 @@ const initials = SITE.author
     .bar { padding-block: 0.6rem; }
     .name { font-size: 0.95rem; }
     nav { width: 100%; }
-    nav ul { margin-inline: -0.75rem; }
+    /* Con 5 secciones el menu ya no cabe en 375 px: menos relleno y, si aun
+       asi no cabe (pantallas mas angostas), pasa a una segunda linea. */
+    nav ul { margin-inline: -0.5rem; flex-wrap: wrap; row-gap: 0.1rem; }
+    nav a { padding: 0.35rem 0.5rem; font-size: 0.9rem; }
   }
 </style>

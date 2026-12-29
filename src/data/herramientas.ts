@@ -191,7 +191,7 @@ export const HERRAMIENTAS: Herramienta[] = [
     para: 'Perímetro alrededor de los servicios para frenar la exfiltración.',
     uso: 'Que una credencial robada no pueda copiar datos fuera.' },
   { nombre: 'Artifact Analysis', cat: 'postura', nube: 'gcp',
-    para: 'Escanea imágenes de contenedor en Artifact Registry en busca de CVEs.',
+    para: 'Escanea las imágenes de contenedor de tu registro en busca de CVEs.',
     uso: 'Saber qué imagen trae una librería vulnerable antes de desplegarla.' },
   { nombre: 'Presupuestos de Cloud Billing', cat: 'costos', nube: 'gcp',
     para: 'Avisos por correo cuando el gasto real o proyectado cruza un umbral.',

@@ -136,6 +136,13 @@ const PAGINAS = [
     titulo: 'Charlas y capacitaciones de seguridad en la nube',
     sub: 'Cada charla con sus slides, la grabación y el artículo que la amplía.',
   },
+  {
+    id: 'memoria',
+    kicker: 'Juego · Memoria',
+    color: '#facc15',
+    titulo: '¿Sabes para qué sirve cada servicio de la nube?',
+    sub: 'Empareja servicios de AWS, Google Cloud y Azure con lo que hacen.',
+  },
 ];
 for (const { id, ...datos } of PAGINAS) {
   const salida = `public/og/${id}.jpg`;

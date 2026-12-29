@@ -1,0 +1,623 @@
+---
+// Juego de memoria: emparejar cada servicio con lo que hace. Usa el mismo
+// catalogo que /herramientas/ (src/data/herramientas.ts), asi que cada
+// herramienta nueva entra sola al juego. Todo corre en el navegador; el
+// record se guarda en localStorage y no se envia a ningun lado.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { HERRAMIENTAS, CATEGORIAS, NUBES, type NubeKey } from '../../data/herramientas';
+
+const nubeKeys = Object.keys(NUBES) as NubeKey[];
+const PARES = [6, 8, 12];
+---
+
+<BaseLayout
+  title="Juego de memoria: ¿para qué sirve cada servicio?"
+  description="Juego de memoria para aprender servicios de seguridad de AWS, Google Cloud y Azure: empareja cada servicio con lo que hace."
+  image="/og/memoria.jpg"
+  breadcrumbs={[
+    { name: 'Herramientas', path: '/herramientas/' },
+    { name: 'Juego de memoria', path: '/herramientas/memoria/' },
+  ]}
+>
+  <section class="container page-head">
+    <p class="eyebrow">Herramientas · Juego</p>
+    <h1>¿Para qué sirve cada servicio?</h1>
+    <p>Voltea dos cartas: un servicio y una descripción. Si la descripción es de ese servicio, es par. Encuentra todos con los menos movimientos.</p>
+  </section>
+
+  <section class="container juego">
+    <noscript>
+      <p class="aviso-js">El juego necesita JavaScript. Mientras tanto, todas las descripciones están en <a href="/herramientas/">Herramientas</a>.</p>
+    </noscript>
+
+    <div class="panel" id="panel" hidden>
+      <div class="opciones">
+        <div class="fila">
+          <span class="lbl mono" id="lbl-nube">Nube</span>
+          <div class="chips" role="group" aria-labelledby="lbl-nube" data-grupo="nube">
+            <button type="button" class="chip" data-valor="mezcla" aria-pressed="true">Mezcla</button>
+            {nubeKeys.map((k) => (
+              <button type="button" class="chip" data-valor={k} data-nube={k} aria-pressed="false">
+                <span class="dot" aria-hidden="true"></span>{NUBES[k].corto}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="fila">
+          <span class="lbl mono" id="lbl-pares">Pares</span>
+          <div class="chips" role="group" aria-labelledby="lbl-pares" data-grupo="pares">
+            {PARES.map((n) => (
+              <button type="button" class="chip" data-valor={String(n)} aria-pressed={String(n === 8)}>{n}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <dl>
+          <div><dt>Movimientos</dt><dd class="mono" id="mov">0</dd></div>
+          <div><dt>Tiempo</dt><dd class="mono" id="tiempo">0:00</dd></div>
+          <div><dt>Pares</dt><dd class="mono" id="progreso">0/8</dd></div>
+          <div><dt>Récord</dt><dd class="mono" id="record">—</dd></div>
+        </dl>
+        <button type="button" class="btn" id="barajar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3h4v4h-2V6.4l-4.3 4.3-1.4-1.4L17.6 5H17V3ZM3 6h5.2l10 12H19v-1h2v4h-4v-2h.4L7.3 8H3V6Zm0 10h4.3l2.1-2.5 1.3 1.6L8.2 18H3v-2Z" /></svg>
+          Barajar
+        </button>
+      </div>
+    </div>
+
+    <ol role="list" class="tablero" id="tablero" aria-label="Tablero de cartas"></ol>
+
+    <div class="fin" id="fin" hidden tabindex="-1">
+      <p class="fin-k mono">Partida completa</p>
+      <h2 id="fin-titulo">¡Listo!</h2>
+      <p class="fin-res" id="fin-res"></p>
+      <p class="nuevo-record" id="nuevo-record" hidden>Nuevo récord</p>
+      <h3>Lo que repasaste</h3>
+      <ul role="list" class="repaso" id="repaso"></ul>
+      <div class="fin-acciones">
+        <button type="button" class="btn primario" id="otra">Jugar otra vez</button>
+        <a class="btn" id="ver-todas" href="/herramientas/">Ver todas las herramientas</a>
+      </div>
+    </div>
+
+    <p class="sr-only" id="anuncio" aria-live="polite"></p>
+    <div class="confeti" id="confeti" aria-hidden="true"></div>
+  </section>
+
+  <!-- Datos del juego: el script los lee de aqui (sin JSON en linea, por la CSP). -->
+  <template id="datos">
+    {HERRAMIENTAS.map((h) => (
+      <li
+        data-nombre={h.nombre}
+        data-para={h.para}
+        data-uso={h.uso}
+        data-cat={h.cat}
+        data-cat-label={CATEGORIAS[h.cat].label}
+        data-nube={h.nube}
+        data-nube-label={NUBES[h.nube].label}
+      ></li>
+    ))}
+  </template>
+</BaseLayout>
+
+<script>
+  type Item = {
+    id: number;
+    nombre: string;
+    para: string;
+    uso: string;
+    cat: string;
+    catLabel: string;
+    nube: string;
+    nubeLabel: string;
+  };
+  type Carta = { item: Item; tipo: 'nombre' | 'para'; el: HTMLButtonElement };
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const panel = $('panel');
+  const tablero = $<HTMLOListElement>('tablero');
+  const datos = $<HTMLTemplateElement>('datos');
+  const fin = $('fin');
+
+  if (panel && tablero && datos && fin) {
+    const todos: Item[] = [...datos.content.querySelectorAll<HTMLLIElement>('li')].map((li, id) => ({
+      id,
+      nombre: li.dataset.nombre ?? '',
+      para: li.dataset.para ?? '',
+      uso: li.dataset.uso ?? '',
+      cat: li.dataset.cat ?? '',
+      catLabel: li.dataset.catLabel ?? '',
+      nube: li.dataset.nube ?? '',
+      nubeLabel: li.dataset.nubeLabel ?? '',
+    }));
+
+    const ui = {
+      mov: $('mov')!, tiempo: $('tiempo')!, progreso: $('progreso')!, record: $('record')!,
+      anuncio: $('anuncio')!, finRes: $('fin-res')!, nuevoRecord: $('nuevo-record')!,
+      repaso: $('repaso')!, verTodas: $<HTMLAnchorElement>('ver-todas')!, confeti: $('confeti')!,
+    };
+    const chips = (g: string) => [...panel.querySelectorAll<HTMLButtonElement>(`[data-grupo="${g}"] .chip`)];
+    const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Opciones iniciales desde la URL (?nube=gcp&pares=6), validadas.
+    const params = new URLSearchParams(location.search);
+    const op = {
+      nube: chips('nube').some((c) => c.dataset.valor === params.get('nube')) ? (params.get('nube') as string) : 'mezcla',
+      pares: [6, 8, 12].includes(Number(params.get('pares'))) ? Number(params.get('pares')) : 8,
+    };
+
+    let cartas: Carta[] = [];
+    let abiertas: Carta[] = [];
+    let bloqueo = false;
+    let movimientos = 0;
+    let encontrados = 0;
+    let totalPares = 0;
+    let inicio = 0;
+    let reloj: number | undefined;
+    let jugados: Item[] = [];
+
+    const mezclar = <T,>(a: T[]) => {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const segundos = () => (inicio ? Math.round((Date.now() - inicio) / 1000) : 0);
+    const claveRecord = () => `xampl3-memoria:${op.nube}:${totalPares}`;
+    const leerRecord = (): { mov: number; seg: number } | null => {
+      try { return JSON.parse(localStorage.getItem(claveRecord()) ?? 'null'); } catch { return null; }
+    };
+    const anunciar = (t: string) => { ui.anuncio.textContent = t; };
+    const pool = () => (op.nube === 'mezcla' ? todos : todos.filter((t) => t.nube === op.nube));
+    // Si la nube elegida tiene menos herramientas que pares, baja al mayor tamano posible.
+    const ajustarPares = () => {
+      const permitidos = [6, 8, 12].filter((n) => n <= pool().length);
+      if (!permitidos.includes(op.pares)) op.pares = permitidos.at(-1) ?? 6;
+    };
+
+    const pintarOpciones = () => {
+      for (const c of chips('nube')) c.setAttribute('aria-pressed', String(c.dataset.valor === op.nube));
+      const max = pool().length;
+      for (const c of chips('pares')) {
+        const n = Number(c.dataset.valor);
+        c.disabled = n > max;
+        c.setAttribute('aria-pressed', String(n === op.pares));
+      }
+    };
+
+    const pintarHud = () => {
+      ui.mov.textContent = String(movimientos);
+      ui.tiempo.textContent = fmt(segundos());
+      ui.progreso.textContent = `${encontrados}/${totalPares}`;
+      const r = leerRecord();
+      ui.record.textContent = r ? `${r.mov} mov · ${fmt(r.seg)}` : '—';
+    };
+
+    // Crea la carta. Todo el texto entra con textContent (nada de innerHTML).
+    const crearCarta = (item: Item, tipo: Carta['tipo'], pos: number, total: number): Carta => {
+      const li = document.createElement('li');
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `carta ${tipo}`;
+      el.dataset.cat = item.cat;
+      el.setAttribute('aria-label', `Carta ${pos + 1} de ${total}, boca abajo`);
+
+      const giro = document.createElement('span');
+      giro.className = 'giro';
+      const dorso = document.createElement('span');
+      dorso.className = 'cara dorso';
+      dorso.setAttribute('aria-hidden', 'true');
+      const frente = document.createElement('span');
+      frente.className = 'cara frente';
+
+      const tag = document.createElement('span');
+      tag.className = 'tag mono';
+      if (tipo === 'nombre') {
+        tag.textContent = item.nubeLabel;
+        const nombre = document.createElement('strong');
+        nombre.className = 'nombre';
+        nombre.textContent = item.nombre;
+        frente.append(tag, nombre);
+      } else {
+        // En Mezcla, la nube va tambien en la descripcion: KMS de AWS y Cloud KMS
+        // hacen casi lo mismo y sin esa pista el par seria ambiguo.
+        tag.textContent = op.nube === 'mezcla' ? `¿Cuál? · ${item.nubeLabel}` : '¿Qué servicio?';
+        const txt = document.createElement('span');
+        txt.className = 'txt';
+        txt.textContent = item.para;
+        frente.append(tag, txt);
+      }
+      giro.append(dorso, frente);
+      el.append(giro);
+      li.append(el);
+      el.style.setProperty('--i', String(pos)); // CSSOM: permitido por la CSP
+      const carta: Carta = { item, tipo, el };
+      el.addEventListener('click', () => voltear(carta));
+      tablero.append(li);
+      return carta;
+    };
+
+    const nuevaPartida = (sincronizarUrl = true) => {
+      clearInterval(reloj);
+      reloj = undefined;
+      inicio = 0;
+      movimientos = 0;
+      encontrados = 0;
+      abiertas = [];
+      bloqueo = false;
+      fin.hidden = true;
+      tablero.hidden = false;
+      tablero.replaceChildren();
+
+      const disponibles = pool();
+      totalPares = Math.min(op.pares, disponibles.length);
+      jugados = mezclar([...disponibles]).slice(0, totalPares);
+      const mazo = mezclar(jugados.flatMap((it) => [{ it, t: 'nombre' as const }, { it, t: 'para' as const }]));
+      tablero.dataset.pares = String(totalPares);
+      cartas = mazo.map((c, i) => crearCarta(c.it, c.t, i, mazo.length));
+      tablero.classList.remove('repartir');
+      void tablero.offsetWidth;
+      tablero.classList.add('repartir');
+
+      pintarOpciones();
+      pintarHud();
+      anunciar(`Nueva partida: ${totalPares} pares.`);
+
+      if (sincronizarUrl) {
+        const u = new URL(location.href);
+        if (op.nube === 'mezcla') u.searchParams.delete('nube');
+        else u.searchParams.set('nube', op.nube);
+        if (op.pares === 8) u.searchParams.delete('pares');
+        else u.searchParams.set('pares', String(op.pares));
+        history.replaceState(null, '', u);
+      }
+    };
+
+    const describir = (c: Carta) => (c.tipo === 'nombre' ? `${c.item.nombre}, ${c.item.nubeLabel}` : `Descripción: ${c.item.para}`);
+
+    const voltear = (c: Carta) => {
+      if (bloqueo || c.el.classList.contains('volteada')) return;
+      if (!inicio) {
+        inicio = Date.now();
+        reloj = window.setInterval(() => { ui.tiempo.textContent = fmt(segundos()); }, 1000);
+      }
+      c.el.classList.add('volteada');
+      c.el.setAttribute('aria-label', describir(c));
+      abiertas.push(c);
+      if (abiertas.length < 2) return;
+
+      movimientos++;
+      const [a, b] = abiertas;
+      abiertas = [];
+      if (a.item.id === b.item.id && a.tipo !== b.tipo) {
+        for (const x of [a, b]) {
+          x.el.classList.add('hecha');
+          x.el.setAttribute('aria-disabled', 'true');
+          x.el.setAttribute('aria-label', `Par encontrado: ${describir(x)}`);
+        }
+        encontrados++;
+        anunciar(`Par encontrado: ${a.item.nombre}. ${a.item.catLabel}.`);
+        pintarHud();
+        if (encontrados === totalPares) terminar();
+      } else {
+        bloqueo = true;
+        anunciar('No es par.');
+        for (const x of [a, b]) x.el.classList.add('fallo');
+        pintarHud();
+        window.setTimeout(() => {
+          for (const x of [a, b]) {
+            x.el.classList.remove('volteada', 'fallo');
+            x.el.setAttribute('aria-label', `Carta ${cartas.indexOf(x) + 1} de ${cartas.length}, boca abajo`);
+          }
+          bloqueo = false;
+        }, 1000);
+      }
+    };
+
+    const lanzarConfeti = () => {
+      if (sinMovimiento.matches) return;
+      const colores = ['#f43f5e', '#38bdf8', '#a78bfa', '#22c55e', '#f59e0b', '#2dd4bf', '#facc15', '#e879f9'];
+      ui.confeti.replaceChildren();
+      for (let i = 0; i < 70; i++) {
+        const p = document.createElement('i');
+        p.style.setProperty('--x', `${Math.random() * 100}vw`);
+        p.style.setProperty('--dx', `${(Math.random() - 0.5) * 30}vw`);
+        p.style.setProperty('--r', `${Math.random() * 720 - 360}deg`);
+        p.style.setProperty('--d', `${1.6 + Math.random() * 1.4}s`);
+        p.style.setProperty('--w', `${Math.random() * 0.4}s`);
+        p.style.setProperty('--col', colores[i % colores.length]);
+        ui.confeti.append(p);
+      }
+      window.setTimeout(() => ui.confeti.replaceChildren(), 3400);
+    };
+
+    const terminar = () => {
+      clearInterval(reloj);
+      const seg = segundos();
+      const previo = leerRecord();
+      const esRecord = !previo || movimientos < previo.mov || (movimientos === previo.mov && seg < previo.seg);
+      if (esRecord) {
+        try { localStorage.setItem(claveRecord(), JSON.stringify({ mov: movimientos, seg })); } catch { /* modo privado */ }
+      }
+      pintarHud();
+      ui.finRes.textContent = `${totalPares} pares en ${movimientos} movimientos y ${fmt(seg)}.` +
+        (movimientos === totalPares ? ' Sin un solo fallo.' : '');
+      ui.nuevoRecord.hidden = !esRecord;
+
+      ui.repaso.replaceChildren(...jugados.map((it) => {
+        const li = document.createElement('li');
+        li.dataset.cat = it.cat;
+        const a = document.createElement('a');
+        a.href = `/herramientas/?q=${encodeURIComponent(it.nombre)}`;
+        const n = document.createElement('strong');
+        n.textContent = it.nombre;
+        const meta = document.createElement('span');
+        meta.className = 'meta mono';
+        meta.textContent = `${it.nubeLabel} · ${it.catLabel}`;
+        const uso = document.createElement('span');
+        uso.className = 'uso';
+        uso.textContent = it.uso;
+        a.append(n, meta, uso);
+        li.append(a);
+        return li;
+      }));
+      ui.verTodas.href = op.nube === 'mezcla' ? '/herramientas/' : `/herramientas/?nube=${op.nube}`;
+
+      tablero.classList.add('ganado');
+      anunciar(`Partida completa en ${movimientos} movimientos.`);
+      lanzarConfeti();
+      window.setTimeout(() => {
+        tablero.classList.remove('ganado');
+        tablero.hidden = true;
+        fin.hidden = false;
+        fin.focus({ preventScroll: true });
+        fin.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
+      }, sinMovimiento.matches ? 300 : 1400);
+    };
+
+    for (const c of chips('nube')) {
+      c.addEventListener('click', () => {
+        op.nube = c.dataset.valor ?? 'mezcla';
+        ajustarPares();
+        nuevaPartida();
+      });
+    }
+    for (const c of chips('pares')) {
+      c.addEventListener('click', () => {
+        op.pares = Number(c.dataset.valor);
+        nuevaPartida();
+      });
+    }
+    $('barajar')?.addEventListener('click', () => nuevaPartida());
+    $('otra')?.addEventListener('click', () => {
+      nuevaPartida();
+      panel.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
+    });
+
+    panel.hidden = false;
+    ajustarPares();
+    nuevaPartida(false);
+  }
+</script>
+
+<style is:global>
+  /* Colores: por categoria (borde y brillo al acertar) y por nube (chips). */
+  .juego [data-cat='deteccion'] { --k: #f43f5e; }
+  .juego [data-cat='registro'] { --k: #38bdf8; }
+  .juego [data-cat='identidad'] { --k: #a78bfa; }
+  .juego [data-cat='datos'] { --k: #22c55e; }
+  .juego [data-cat='red'] { --k: #f59e0b; }
+  .juego [data-cat='postura'] { --k: #2dd4bf; }
+  .juego [data-cat='costos'] { --k: #facc15; }
+  .juego [data-cat='abiertas'] { --k: #e879f9; }
+  .juego [data-nube='aws'] { --k: #ff9900; }
+  .juego [data-nube='gcp'] { --k: #4c8bf5; }
+  .juego [data-nube='azure'] { --k: #2f8fe0; }
+  .juego [data-nube='abierta'] { --k: #e879f9; }
+
+  .juego .aviso-js { color: var(--text-muted); }
+  .juego .panel[hidden], .juego .fin[hidden], .juego .tablero[hidden] { display: none; }
+
+  /* ---------- Opciones y marcador ---------- */
+  .juego .panel {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 1rem 2rem; margin-bottom: 1.5rem; scroll-margin-top: 90px;
+  }
+  .juego .opciones { display: flex; flex-direction: column; gap: 0.7rem; }
+  .juego .fila { display: flex; align-items: center; gap: 0.8rem; }
+  .juego .lbl { flex: none; width: 4.2rem; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+  .juego .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .juego .chip {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.4rem 0.85rem; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg-elev); color: var(--text-muted); font-family: inherit; font-size: 0.9rem; font-weight: 550; line-height: 1.2; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s, transform 0.2s var(--ease);
+  }
+  .juego .chip:hover:not(:disabled) { color: var(--text); border-color: var(--k, var(--border-strong)); transform: translateY(-1px); }
+  .juego .chip:focus-visible { outline: 2px solid var(--k, var(--accent)); outline-offset: 2px; }
+  .juego .chip[aria-pressed='true'] {
+    color: var(--text); border-color: var(--k, var(--accent));
+    background: color-mix(in srgb, var(--k, var(--accent)) 16%, var(--bg-elev));
+  }
+  .juego .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+  .juego .chip .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--k); }
+
+  .juego .hud { display: flex; align-items: center; gap: 1rem 1.4rem; flex-wrap: wrap; }
+  .juego .hud dl { display: flex; gap: 1.3rem; margin: 0; }
+  .juego .hud dt { font: 600 0.66rem/1.2 var(--ff-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+  .juego .hud dd { margin: 0.2rem 0 0; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .juego .btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.55rem 1rem; border: 1px solid var(--border-strong); border-radius: 10px;
+    background: var(--bg-elev); color: var(--text); font-family: inherit; font-size: 0.92rem; font-weight: 600; line-height: 1.2;
+    text-decoration: none; cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s var(--ease);
+  }
+  .juego .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .juego .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .juego .btn svg { width: 17px; height: 17px; fill: currentColor; }
+  .juego .btn.primario { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  /* ---------- Tablero ---------- */
+  .juego .tablero {
+    display: grid; gap: 0.8rem; margin-inline: auto;
+    grid-template-columns: repeat(4, 1fr); max-width: 820px;
+  }
+  @media (min-width: 1000px) {
+    .juego .tablero[data-pares='12'] { grid-template-columns: repeat(6, 1fr); max-width: none; }
+  }
+  @media (max-width: 760px) {
+    .juego .tablero, .juego .tablero[data-pares='12'] { grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }
+  }
+
+  .juego .carta {
+    position: relative; display: block; width: 100%; aspect-ratio: 5 / 4;
+    padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left;
+    cursor: pointer; perspective: 900px; container-type: inline-size;
+  }
+  @media (max-width: 760px) { .juego .carta { aspect-ratio: 3 / 4; } }
+  .juego .carta:focus-visible { outline: none; }
+  .juego .carta:focus-visible .cara { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .juego .carta[aria-disabled='true'] { cursor: default; }
+
+  .juego .giro {
+    position: absolute; inset: 0; transform-style: preserve-3d;
+    transition: transform 0.55s var(--ease);
+  }
+  .juego .carta.volteada .giro { transform: rotateY(180deg); }
+  .juego .carta:not(.volteada):hover .giro { transform: translateY(-4px) rotateY(8deg); }
+
+  .juego .cara {
+    position: absolute; inset: 0; border-radius: 12px; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border: 1px solid var(--border);
+  }
+  .juego .dorso {
+    background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 14px 14px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 14px 14px,
+      var(--surface);
+    display: grid; place-items: center;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .juego .dorso::before {
+    content: '?'; font: 700 clamp(1.4rem, 22cqi, 2.4rem)/1 var(--ff-mono);
+    color: color-mix(in srgb, var(--accent) 70%, var(--text-dim));
+  }
+  .juego .carta:not(.volteada):hover .dorso {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    box-shadow: 0 12px 26px -16px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .juego .frente {
+    transform: rotateY(180deg);
+    display: flex; flex-direction: column; gap: 0.35rem;
+    padding: clamp(0.45rem, 6cqi, 0.85rem);
+    background: var(--bg-elev);
+    transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+  }
+  .juego .carta.nombre .frente { justify-content: center; }
+  .juego .tag {
+    font-size: clamp(0.55rem, 5.2cqi, 0.68rem); letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--text-dim); line-height: 1.25;
+  }
+  .juego .nombre { font-size: clamp(0.8rem, 10cqi, 1.15rem); font-weight: 700; line-height: 1.2; }
+  .juego .txt { font-size: clamp(0.6rem, 6.3cqi, 0.84rem); line-height: 1.36; color: var(--text-muted); }
+
+  .juego .carta.hecha .frente {
+    border-color: var(--k);
+    background: color-mix(in srgb, var(--k) 12%, var(--bg-elev));
+    box-shadow: 0 0 0 1px var(--k), 0 10px 30px -14px var(--k);
+  }
+  .juego .carta.hecha .tag { color: var(--k); }
+  .juego .carta.hecha .txt { color: var(--text); }
+  .juego .carta.hecha .giro { animation: acierto 0.6s var(--ease); }
+  .juego .carta.fallo .giro { animation: fallo 0.45s ease-in-out 0.45s; }
+  .juego .carta.fallo .frente { border-color: #f43f5e; }
+
+  @keyframes acierto {
+    0% { transform: rotateY(180deg) scale(1); }
+    40% { transform: rotateY(180deg) scale(1.07); }
+    100% { transform: rotateY(180deg) scale(1); }
+  }
+  @keyframes fallo {
+    0%, 100% { transform: rotateY(180deg) translateX(0); }
+    25% { transform: rotateY(180deg) translateX(-6px); }
+    75% { transform: rotateY(180deg) translateX(6px); }
+  }
+
+  /* Reparto: las cartas entran una tras otra. */
+  .juego .tablero.repartir .carta { animation: repartir 0.5s var(--ease) both; animation-delay: calc(var(--i, 0) * 28ms); }
+  @keyframes repartir {
+    from { opacity: 0; transform: translateY(18px) scale(0.92); }
+    to { opacity: 1; transform: none; }
+  }
+  /* Victoria: ola sobre todas las cartas. */
+  .juego .tablero.ganado .carta { animation: ola 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+  @keyframes ola {
+    0%, 100% { transform: none; }
+    45% { transform: translateY(-10px); }
+  }
+
+  /* ---------- Fin de partida ---------- */
+  .juego .fin {
+    max-width: 820px; margin-inline: auto; padding: clamp(1.2rem, 4vw, 2rem);
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev);
+    animation: aparecer 0.5s var(--ease) both; scroll-margin-top: 90px;
+  }
+  .juego .fin:focus { outline: none; }
+  .juego .fin-k { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .juego .fin h2 { margin-top: 0.4rem; font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 750; }
+  .juego .fin-res { margin-top: 0.4rem; color: var(--text-muted); font-size: 1.05rem; }
+  .juego .nuevo-record {
+    display: inline-block; margin-top: 0.7rem; padding: 0.25rem 0.7rem; border-radius: 999px;
+    background: color-mix(in srgb, #facc15 18%, transparent); color: #facc15;
+    font: 650 0.8rem/1.2 var(--ff-mono); letter-spacing: 0.05em; text-transform: uppercase;
+    animation: latido 1.4s ease-in-out infinite;
+  }
+  .juego .nuevo-record[hidden] { display: none; }
+  .juego .fin h3 { margin-top: 1.4rem; font-size: 1rem; font-weight: 650; }
+  .juego .repaso { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.6rem; margin-top: 0.7rem; }
+  .juego .repaso a {
+    display: flex; flex-direction: column; gap: 0.2rem; height: 100%;
+    padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-left: 3px solid var(--k);
+    border-radius: 10px; text-decoration: none; transition: border-color 0.2s, transform 0.2s var(--ease);
+  }
+  .juego .repaso a:hover { border-color: var(--k); transform: translateY(-2px); }
+  .juego .repaso strong { font-size: 0.95rem; }
+  .juego .repaso .meta { font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--k); }
+  .juego .repaso .uso { font-size: 0.86rem; color: var(--text-muted); line-height: 1.4; }
+  .juego .fin-acciones { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes latido { 50% { transform: scale(1.06); } }
+
+  /* ---------- Confeti ---------- */
+  .juego .confeti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+  .juego .confeti i {
+    position: absolute; top: -12px; left: var(--x); width: 8px; height: 13px; border-radius: 2px;
+    background: var(--col); opacity: 0.95;
+    animation: caer var(--d) cubic-bezier(0.25, 0.6, 0.45, 1) var(--w) both;
+  }
+  @keyframes caer {
+    to { transform: translate(var(--dx), 105vh) rotate(var(--r)); opacity: 0.6; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .juego .giro, .juego .carta.volteada .giro, .juego .carta:not(.volteada):hover .giro { transform: none; transition: none; }
+    .juego .cara { backface-visibility: visible; -webkit-backface-visibility: visible; }
+    .juego .frente { transform: none; opacity: 0; }
+    .juego .carta.volteada .frente { opacity: 1; }
+    .juego .carta.volteada .dorso { opacity: 0; }
+    .juego .carta.hecha .giro, .juego .carta.fallo .giro, .juego .tablero.repartir .carta, .juego .tablero.ganado .carta, .juego .fin, .juego .nuevo-record { animation: none; }
+  }
+</style>
