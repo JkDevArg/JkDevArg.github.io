@@ -122,6 +122,20 @@ const PAGINAS = [
     titulo: 'Caja de herramientas de seguridad en la nube',
     sub: 'Para qué sirve cada servicio y herramienta, en una línea, por nube y categoría.',
   },
+  {
+    id: 'videos',
+    kicker: 'Videos · En vivo',
+    color: '#f43f5e',
+    titulo: 'Laboratorios de seguridad en la nube, en video',
+    sub: 'Los laboratorios del blog paso a paso, en YouTube y en directo.',
+  },
+  {
+    id: 'charlas',
+    kicker: 'Charlas · Capacitaciones',
+    color: '#22c55e',
+    titulo: 'Charlas y capacitaciones de seguridad en la nube',
+    sub: 'Cada charla con sus slides, la grabación y el artículo que la amplía.',
+  },
 ];
 for (const { id, ...datos } of PAGINAS) {
   const salida = `public/og/${id}.jpg`;
