@@ -72,7 +72,7 @@ const editUrl = `${SITE.repo}/edit/main/src/content/posts/${post.filePath?.split
       <a href="/blog/">Blog</a> <span aria-hidden="true">/</span> <a href={`/categoria/${cloud}/`}>{cloudOf(post).label}</a>
     </nav>
 
-    <header>
+    <header data-vt-self>
       {draft && <p class="draft mono">Borrador: no se publica hasta que pongas draft: false</p>}
       <h1>{title}</h1>
       <p class="lead">{description}</p>
@@ -145,6 +145,8 @@ const editUrl = `${SITE.repo}/edit/main/src/content/posts/${post.filePath?.split
   .lead { margin-top: 1rem; font-size: 1.2rem; line-height: 1.6; color: var(--text-muted); }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem; margin-top: 1.3rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--text-muted); }
 
+  /* Destino de la transicion desde la tarjeta del listado (ver PostCard). */
+  header[data-vt-self] { view-transition-name: articulo; }
   .cover { margin-top: 1.6rem; width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
 
   .prose { margin-top: 2rem; }
