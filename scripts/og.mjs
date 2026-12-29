@@ -113,6 +113,21 @@ if (todas || !existsSync('public/og/default.jpg')) {
   );
 }
 
+// Paginas fijas con imagen propia (la pagina la usa con image="/og/<id>.jpg").
+const PAGINAS = [
+  {
+    id: 'herramientas',
+    kicker: 'AWS · Google Cloud · Azure · Open source',
+    color: '#a78bfa',
+    titulo: 'Caja de herramientas de seguridad en la nube',
+    sub: 'Para qué sirve cada servicio y herramienta, en una línea, por nube y categoría.',
+  },
+];
+for (const { id, ...datos } of PAGINAS) {
+  const salida = `public/og/${id}.jpg`;
+  if (todas || !existsSync(salida)) await render(datos, salida);
+}
+
 const campo = (fm, k) => fm.match(new RegExp(`^${k}:\\s*(.+?)\\s*$`, 'm'))?.[1]?.replace(/^['"]|['"]$/g, '');
 for (const archivo of (await readdir('src/content/posts')).filter((f) => f.endsWith('.md'))) {
   const id = archivo.replace(/\.md$/, '');
