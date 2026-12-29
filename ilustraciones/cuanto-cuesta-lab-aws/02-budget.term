@@ -1,0 +1,11 @@
+# titulo: El gasto del mes, leído del presupuesto
+$ aws budgets describe-budget --profile lab --account-id 123456789012 \
+    --budget-name lab-mensual-5usd \
+    --query "Budget.{limite:BudgetLimit.Amount,real:CalculatedSpend.ActualSpend.Amount,proyectado:CalculatedSpend.ForecastedSpend.Amount,actualizado:LastUpdatedTime}"
+{
+    "limite": "5.0",
+    "real": "0.0",
+    "proyectado": null,
+    "actualizado": "2026-12-28T21:29:58.313000-05:00"
+}
+# Se actualiza varias veces al día; sin historial, el proyectado aún no existe.

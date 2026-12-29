@@ -1,0 +1,10 @@
+# titulo: Tras archivar las muestras, queda un hallazgo real
+$ aws guardduty get-findings --detector-id 12abc34d567e8fa901bc2d34eexample \
+    --finding-ids <id> --query "Findings[0].[Type,Severity,Title,Service.Count]"
+[
+    "Policy:IAMUser/RootCredentialUsage",
+    2.0,
+    "The API GetFindingsStatistics was invoked using root credentials.",
+    30
+]
+# Era la consola de GuardDuty, abierta con el usuario root. Bien detectado.

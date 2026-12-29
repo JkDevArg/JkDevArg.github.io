@@ -1,0 +1,15 @@
+# titulo: terraform plan antes de crear nada
+$ terraform plan -out=piloto.tfplan
+  # aws_cloudwatch_event_rule.guardduty will be created
+  # aws_cloudwatch_event_target.sns will be created
+  # aws_guardduty_detector.main will be created
+  # aws_iam_instance_profile.lab will be created
+  # aws_iam_role.lab will be created
+  # aws_iam_role_policy_attachment.ssm will be created
+  # aws_instance.lab will be created
+      + instance_type                        = "t3.micro"
+  # aws_security_group.lab will be created
+  # aws_sns_topic.alertas will be created
+  # aws_sns_topic_policy.alertas will be created
+  # aws_sns_topic_subscription.email will be created
+Plan: 11 to add, 0 to change, 0 to destroy.

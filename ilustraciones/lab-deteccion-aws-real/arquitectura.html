@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="size" content="1200x600"><style>/*BASE*/</style></head>
+<body><div class="lienzo">
+<svg width="1152" height="552" viewBox="0 0 1152 552" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7c8493"/>
+    </marker>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#ff9900"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="46" class="titulo">Laboratorio de detección: del hallazgo a tu correo</text>
+  <text x="32" y="72" class="sub">Un blanco controlado, un detector gestionado y una tubería de notificación. Se levanta con apply y se borra con destroy.</text>
+
+  <!-- Tú -->
+  <rect x="32" y="112" width="200" height="130" rx="14" class="caja" stroke="#4ade80"/>
+  <text x="52" y="142" class="etq" fill="#4ade80">tú</text>
+  <text x="52" y="172" class="t">Tu PC</text>
+  <text x="52" y="198" class="tc">203.0.113.10/32</text>
+  <text x="52" y="222" class="tc">el único que llega al puerto</text>
+
+  <path d="M232 160 L 300 160" class="flecha" marker-end="url(#pf)"/>
+  <text x="240" y="150" class="tc">:8080</text>
+  <path d="M232 205 L 300 205" class="flecha" marker-end="url(#pf)"/>
+  <text x="240" y="225" class="tc">SSM</text>
+
+  <!-- VPC / EC2 -->
+  <rect x="304" y="100" width="330" height="190" rx="14" class="zona"/>
+  <text x="324" y="128" class="etq" fill="#22d3ee">vpc por defecto · us-west-2</text>
+  <rect x="324" y="142" width="290" height="128" rx="10" class="caja" stroke="#ff9900"/>
+  <text x="344" y="170" class="t">EC2 t3.micro (el blanco)</text>
+  <text x="344" y="196" class="tc">App PHP mínima · datos sintéticos</text>
+  <text x="344" y="220" class="tc">Sin SSH · IMDSv2 obligatorio</text>
+  <text x="344" y="244" class="tc">Security group: solo tu IP</text>
+
+  <path d="M634 205 L 700 205" class="flecha" marker-end="url(#pf)"/>
+  <text x="640" y="195" class="tc">red, DNS,</text>
+  <text x="640" y="228" class="tc">API</text>
+
+  <!-- GuardDuty -->
+  <rect x="704" y="142" width="200" height="128" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="724" y="172" class="etq" fill="#ff9900">detecta</text>
+  <text x="724" y="200" class="t">GuardDuty</text>
+  <text x="724" y="226" class="tc">hallazgos gestionados</text>
+  <text x="724" y="248" class="tc">prueba de 30 días</text>
+
+  <path d="M904 205 L 950 205" class="flecha aws" marker-end="url(#pa)"/>
+
+  <!-- EventBridge + SNS -->
+  <rect x="954" y="100" width="166" height="96" rx="14" class="caja" stroke="#22d3ee"/>
+  <text x="972" y="130" class="etq" fill="#22d3ee">filtra</text>
+  <text x="972" y="158" class="t">EventBridge</text>
+  <text x="972" y="180" class="tc">regla de hallazgos</text>
+  <path d="M1037 196 L 1037 232" class="flecha aws" marker-end="url(#pa)"/>
+  <rect x="954" y="236" width="166" height="96" rx="14" class="caja" stroke="#ff9900"/>
+  <text x="972" y="266" class="etq" fill="#ff9900">avisa</text>
+  <text x="972" y="294" class="t">SNS → correo</text>
+  <text x="972" y="316" class="tc">confirma la suscripción</text>
+
+  <!-- Red de seguridad -->
+  <rect x="32" y="360" width="1088" height="100" rx="14" class="zona"/>
+  <text x="52" y="390" class="etq" fill="#4ade80">red de seguridad (antes de todo)</text>
+  <text x="52" y="420" class="t">AWS Budgets 5 y 10 USD</text>
+  <text x="330" y="420" class="tc">alertas al 50/80/100 % real y 100 % proyectado</text>
+  <text x="52" y="444" class="tc">Perfil propio "lab" · usuario IAM dedicado (nunca root) · terraform destroy al terminar cada sesión</text>
+
+  <text x="32" y="500" class="t" fill="#ff9900">No crea:</text>
+  <text x="120" y="500" class="tc">NAT Gateway, Elastic IP, WAF ni Inspector. Todo eso cobra y no hace falta para empezar.</text>
+</svg>
+</div></body></html>

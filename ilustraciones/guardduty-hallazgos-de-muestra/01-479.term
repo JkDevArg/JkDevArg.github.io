@@ -1,0 +1,9 @@
+# titulo: Pedí 3 tipos de hallazgo de muestra
+$ aws guardduty create-sample-findings --detector-id 12abc34d567e8fa901bc2d34eexample \
+    --finding-types "UnauthorizedAccess:EC2/SSHBruteForce" "CryptoCurrency:EC2/BitcoinTool.B!DNS" \
+    "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS"
+$ # 15 segundos después: contar hallazgos, tipos y fechas de creación
+total: 479
+tipos distintos: 242
+creados (rango): 12/29/2026 02:49:26 .. 12/29/2026 02:49:26
+# Todos en el mismo segundo. El filtro de tipos no se respetó.

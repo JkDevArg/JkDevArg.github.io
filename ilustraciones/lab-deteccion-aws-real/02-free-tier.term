@@ -1,0 +1,8 @@
+# titulo: Tipos de instancia elegibles para free tier en us-west-2
+$ aws ec2 describe-instance-types --profile lab --region us-west-2 \
+    --filters Name=free-tier-eligible,Values=true \
+    --query "InstanceTypes[].InstanceType" --output text
+c7i-flex.large
+m7i-flex.large
+t8i.micro	t9g.small	t8i.small	t3.small	t3.micro	t4g.micro	t9g.micro	t4g.small
+# t2.micro ya no está. Ojo: "elegible" no significa que TU cuenta tenga free tier.

@@ -1,0 +1,14 @@
+# titulo: ¿Tiene free tier ESTA cuenta?
+$ aws freetier get-account-plan-state --region us-east-1 --profile lab
+{
+    "accountId": "123456789012",
+    "accountPlanType": "PAID",
+    "accountPlanStatus": "ACTIVE",
+    "accountPlanRemainingCredits": {
+        "amount": 0.0,
+        "unit": "USD"
+    }
+}
+$ aws freetier get-free-tier-usage --region us-east-1 --profile lab --query freeTierUsages
+[]
+# Plan de pago, sin créditos, sin uso de free tier: la EC2 "elegible" se cobra igual.

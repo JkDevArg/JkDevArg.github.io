@@ -1,0 +1,10 @@
+# titulo: Lo que entregó SNS (CloudWatch, por minuto)
+$ aws cloudwatch get-metric-statistics --namespace AWS/SNS \
+    --metric-name NumberOfNotificationsDelivered \
+    --dimensions Name=TopicName,Value=lab-deteccion-hallazgos \
+    --period 60 --statistics Sum ...
+2026-12-28T21:45:00-05:00	1.0
+2026-12-28T21:51:00-05:00	3.0
+2026-12-28T21:52:00-05:00	378.0
+NumberOfNotificationsFailed = 0.0
+# Casi todo en un solo minuto, antes de poder desactivar la regla.

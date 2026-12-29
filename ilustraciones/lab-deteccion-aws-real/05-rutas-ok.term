@@ -1,0 +1,10 @@
+# titulo: Tras FallbackResource y recrear la instancia
+$ terraform apply -replace=aws_instance.lab
+Plan: 1 to add, 0 to change, 1 to destroy.
+$ curl -s -w " -> %{http_code}\n" http://203.0.113.51:8080/health
+ok
+ -> 200
+$ curl -s -w " -> %{http_code}\n" "http://203.0.113.51:8080/login?user=admin&pass=malo"
+login fail
+ -> 401
+# user_data corre solo en el primer arranque: cambiar el script exige recrear la EC2.

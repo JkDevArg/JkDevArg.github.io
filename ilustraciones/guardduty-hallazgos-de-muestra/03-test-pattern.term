@@ -1,0 +1,7 @@
+# titulo: Probar el filtro con eventos simulados (test-event-pattern)
+$ ./probar-patron.sh
+real sev 8 sin additionalInfo -> True
+real sev 8 con additionalInfo -> True
+muestra sev 8 -> False
+real sev 2 (root usage) -> False
+# Pasan los hallazgos reales medios o altos; quedan fuera las muestras y lo bajo.

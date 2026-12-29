@@ -1,0 +1,8 @@
+# titulo: Primera verificación de la app
+$ for u in / /index.php /health "/login?user=admin&pass=malo"; do
+>   curl -s -o /dev/null -w "$u -> %{http_code}\n" "http://203.0.113.50:8080$u"; done
+/ -> 200
+/index.php -> 200
+/health -> 404
+/login?user=admin&pass=malo -> 404
+# Apache solo servía index.php en la raíz: las rutas nunca llegaban al PHP.

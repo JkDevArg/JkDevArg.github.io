@@ -1,0 +1,18 @@
+# titulo: costo-lab.sh al terminar la sesión
+$ ./costo-lab.sh
+== Presupuestos (gasto real / proyectado del mes)
+----------------------------------------------
+|               DescribeBudgets              |
++--------------------+-------+------+--------+
+|  lab-mensual-10usd |  10.0 |  0.0 |  None  |
+|  lab-mensual-5usd  |  5.0  |  0.0 |  None  |
++--------------------+-------+------+--------+
+== Plan de la cuenta y créditos
+PAID	0.0
+== ¿Sigue algo del laboratorio encendido?
+------------------------------------------------------------------
+|                        DescribeInstances                       |
++----------------------+-----------+-----------------------------+
+|  i-0123456789abcdef0 |  t3.micro |  2026-12-29T02:47:48+00:00  |
++----------------------+-----------+-----------------------------+
+# El gasto aún marca 0 (llega con horas de retraso), pero la instancia encendida se ve al momento.
